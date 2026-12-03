@@ -42,7 +42,7 @@ let indexKeyAktif = 0;
 async function panggilGroqDenganRotasi(endpoint, opsiFactory) {
   const daftarKey = ambilDaftarApiKey();
   if (daftarKey.length === 0) {
-    throw new Error('Tidak ada GROQ_API_KEY valid yang terpasang di file .env.');
+    throw new Error('Tidak ada GROQ_API_KEY valid yang terpasang di environment.');
   }
 
   let errorTerakhir = null;
@@ -409,7 +409,9 @@ const PUSTAKA_AWAL = [
   }
 ];
 
-const DATA_DIR = path.join(__dirname, 'data');
+const SEED_DATA_DIR = path.join(__dirname, 'data');
+const DATA_DIR = process.env.VERCEL ? path.join('/tmp', 'li-ono-niha-data') : SEED_DATA_DIR;
+
 const KAMUS_PATH = path.join(DATA_DIR, 'kamus_terverifikasi.json');
 const PUSTAKA_PATH = path.join(DATA_DIR, 'pustaka_nias.json');
 const USULAN_PATH = path.join(DATA_DIR, 'usulan_koreksi.json');
@@ -420,41 +422,77 @@ const MISSING_PATH = path.join(DATA_DIR, 'kata_belum_ditemukan.json');
 const KANDIDAT_PATH = path.join(DATA_DIR, 'kandidat_belajar.json');
 
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-const pastikanFile = (p, def) => {
-  if (!fs.existsSync(p) || fs.readFileSync(p, 'utf-8').trim().length < 2) {
-    fs.writeFileSync(p, JSON.stringify(def, null, 2));
+
+const pastikanFile = (namaFile, def) => {
+  const targetPath = path.join(DATA_DIR, namaFile);
+  const seedPath = path.join(SEED_DATA_DIR, namaFile);
+  if (!fs.existsSync(targetPath) || fs.readFileSync(targetPath, 'utf-8').trim().length < 2) {
+    if (
+      seedPath !== targetPath &&
+      fs.existsSync(seedPath) &&
+      fs.readFileSync(seedPath, 'utf-8').trim().length >= 2
+    ) {
+      fs.copyFileSync(seedPath, targetPath);
+    } else {
+      fs.writeFileSync(targetPath, JSON.stringify(def, null, 2));
+    }
   }
 };
-pastikanFile(KAMUS_PATH, KAMUS_AWAL);
-pastikanFile(PUSTAKA_PATH, PUSTAKA_AWAL);
-pastikanFile(USULAN_PATH, []);
-pastikanFile(USERS_PATH, []);
-pastikanFile(SESI_PATH, []);
-pastikanFile(RIWAYAT_PATH, []);
-pastikanFile(MISSING_PATH, []);
-pastikanFile(KANDIDAT_PATH, []);
+
+pastikanFile('kamus_terverifikasi.json', KAMUS_AWAL);
+pastikanFile('pustaka_nias.json', PUSTAKA_AWAL);
+pastikanFile('usulan_koreksi.json', []);
+pastikanFile('users.json', []);
+pastikanFile('sesi_chat.json', []);
+pastikanFile('riwayat_chat.json', []);
+pastikanFile('kata_belum_ditemukan.json', []);
+pastikanFile('kandidat_belajar.json', []);
 
 const bacaJSON = (p) => JSON.parse(fs.readFileSync(p, 'utf-8'));
 const simpanJSON = (p, d) => fs.writeFileSync(p, JSON.stringify(d, null, 2));
 
 let dbPool = null;
 let modeDatabase = 'JSON Lokal';
+let detailDatabase = '';
 
 async function inisialisasiDatabase() {
   try {
     const mysql = await import('mysql2/promise');
-    const host = process.env.DB_HOST || 'localhost';
-    const user = process.env.DB_USER || 'root';
+    const host = (process.env.DB_HOST || 'localhost').trim();
+    const port = Number(process.env.DB_PORT || 3306);
+    const user = (process.env.DB_USER || 'root').trim();
     const password = process.env.DB_PASSWORD || '';
-    const database = process.env.DB_NAME || 'db_li_ono_niha';
+    const database = (process.env.DB_NAME || 'db_li_ono_niha').trim();
+    const opsiSSL = host !== 'localhost' && host !== '127.0.0.1' ? { minVersion: 'TLSv1.2' } : undefined;
 
-    const tempConn = await mysql.createConnection({ host, user, password });
-    await tempConn.query(
-      `CREATE DATABASE IF NOT EXISTS \`${database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
-    );
-    await tempConn.end();
+    try {
+      const tempConn = await mysql.createConnection({
+        host,
+        port,
+        user,
+        password,
+        ssl: opsiSSL,
+        connectTimeout: 10000
+      });
+      await tempConn.query(
+        `CREATE DATABASE IF NOT EXISTS \`${database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
+      );
+      await tempConn.end();
+    } catch (errCreateDb) {
+      console.warn('[INFO] Lewati CREATE DATABASE otomatis:', errCreateDb.message);
+    }
 
-    dbPool = mysql.createPool({ host, user, password, database, waitForConnections: true, connectionLimit: 10 });
+    dbPool = mysql.createPool({
+      host,
+      port,
+      user,
+      password,
+      database,
+      ssl: opsiSSL,
+      waitForConnections: true,
+      connectionLimit: 5,
+      connectTimeout: 10000
+    });
 
     await dbPool.query(`
       CREATE TABLE IF NOT EXISTS users (
@@ -568,28 +606,47 @@ async function inisialisasiDatabase() {
 
     const [rowsKamus] = await dbPool.query('SELECT COUNT(*) AS total FROM kamus_nias');
     if (rowsKamus[0].total === 0) {
-      for (const k of KAMUS_AWAL) {
+      const sumberKamus = bacaJSON(KAMUS_PATH);
+      const daftarSeedKamus = Array.isArray(sumberKamus) && sumberKamus.length > 0 ? sumberKamus : KAMUS_AWAL;
+      const ukuranBatch = 250;
+      for (let i = 0; i < daftarSeedKamus.length; i += ukuranBatch) {
+        const batch = daftarSeedKamus.slice(i, i + ukuranBatch).map((k, idx) => [
+          k.id || `NIAS-SEED-${i + idx}`,
+          k.indonesia || '',
+          k.nias || '',
+          k.wilayah || 'Umum',
+          k.kelas_kata || 'Umum',
+          k.pelafalan || '-',
+          k.contoh || '',
+          k.sumber || 'Kamus Bahasa Nias',
+          k.status_verifikasi || 'terverifikasi'
+        ]);
         await dbPool.query(
-          'INSERT INTO kamus_nias (id, indonesia, nias, wilayah, kelas_kata, pelafalan, contoh, sumber, status_verifikasi) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-          [k.id, k.indonesia, k.nias, k.wilayah, k.kelas_kata, k.pelafalan, k.contoh, k.sumber, k.status_verifikasi]
+          'INSERT IGNORE INTO kamus_nias (id, indonesia, nias, wilayah, kelas_kata, pelafalan, contoh, sumber, status_verifikasi) VALUES ?',
+          [batch]
         );
       }
     }
 
     const [rowsPustaka] = await dbPool.query('SELECT COUNT(*) AS total FROM pustaka_bahasa');
     if (rowsPustaka[0].total === 0) {
-      for (const p of PUSTAKA_AWAL) {
+      const sumberPustaka = bacaJSON(PUSTAKA_PATH);
+      const daftarSeedPustaka =
+        Array.isArray(sumberPustaka) && sumberPustaka.length > 0 ? sumberPustaka : PUSTAKA_AWAL;
+      for (const p of daftarSeedPustaka) {
         await dbPool.query(
-          'INSERT INTO pustaka_bahasa (id, wilayah, topik, isi, sumber, sumber_url) VALUES (?, ?, ?, ?, ?, ?)',
-          [p.id, p.wilayah, p.topik, p.isi, p.sumber, p.sumber_url || '']
+          'INSERT IGNORE INTO pustaka_bahasa (id, wilayah, topik, isi, sumber, sumber_url) VALUES (?, ?, ?, ?, ?, ?)',
+          [p.id, p.wilayah || 'Umum', p.topik, p.isi, p.sumber, p.sumber_url || '']
         );
       }
     }
 
     modeDatabase = `MySQL (${database})`;
+    detailDatabase = `Terhubung ke ${host}:${port}`;
     console.log(`[INFO] Database aktif: ${modeDatabase}`);
-  } catch {
+  } catch (errDb) {
     dbPool = null;
+    detailDatabase = errDb?.message || 'Koneksi MySQL gagal';
     if (ADMIN_EMAIL) {
       const users = bacaJSON(USERS_PATH);
       const adaAdmin = users.some((u) => u.email === ADMIN_EMAIL && u.role !== 'admin');
@@ -601,7 +658,7 @@ async function inisialisasiDatabase() {
       }
     }
     modeDatabase = 'JSON Lokal (MySQL belum aktif)';
-    console.log(`[INFO] Menggunakan penyimpanan ${modeDatabase}`);
+    console.log(`[INFO] Menggunakan penyimpanan ${modeDatabase}: ${detailDatabase}`);
   }
 }
 
@@ -750,13 +807,14 @@ app.post('/api/auth/register', cekRateLimitAuth, async (req, res) => {
       return res.status(400).json({ error: 'Format alamat email tidak valid.' });
     }
 
+    const peranAwal = ADMIN_EMAIL && emailBersih === ADMIN_EMAIL ? 'admin' : 'user';
     const userBaru = {
       id: `USR-${Date.now()}`,
       nama: nama.trim(),
       email: emailBersih,
       password_hash: hashPassword(password),
       wilayah_asal: wilayah_asal || 'Umum',
-      role: 'user'
+      role: peranAwal
     };
 
     if (dbPool) {
@@ -765,7 +823,7 @@ app.post('/api/auth/register', cekRateLimitAuth, async (req, res) => {
 
       await dbPool.query(
         'INSERT INTO users (id, nama, email, password_hash, wilayah_asal, role) VALUES (?, ?, ?, ?, ?, ?)',
-        [userBaru.id, userBaru.nama, userBaru.email, userBaru.password_hash, userBaru.wilayah_asal, 'user']
+        [userBaru.id, userBaru.nama, userBaru.email, userBaru.password_hash, userBaru.wilayah_asal, peranAwal]
       );
     } else {
       const users = bacaJSON(USERS_PATH);
@@ -782,7 +840,7 @@ app.post('/api/auth/register', cekRateLimitAuth, async (req, res) => {
       nama: userBaru.nama,
       email: userBaru.email,
       wilayah_asal: userBaru.wilayah_asal,
-      role: 'user'
+      role: peranAwal
     };
     res.status(201).json({ status: 'sukses', token: buatTokenUser(profil), user: profil });
   } catch {
@@ -1088,7 +1146,13 @@ app.post('/api/chat', cekUserOpsional, async (req, res) => {
 app.get('/api/status', async (req, res) => {
   const kamus = await ambilSemuaKamus();
   const pustaka = await ambilSemuaPustaka();
-  res.json({ status: 'aktif', database: modeDatabase, total_kamus: kamus.length, total_pustaka: pustaka.length });
+  res.json({
+    status: 'aktif',
+    database: modeDatabase,
+    detail_database: detailDatabase,
+    total_kamus: kamus.length,
+    total_pustaka: pustaka.length
+  });
 });
 
 app.get('/api/kamus', async (req, res) => {
@@ -1742,8 +1806,17 @@ app.delete('/api/kandidat/:id', cekAdmin, async (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-inisialisasiDatabase().then(() => {
-  app.listen(PORT, () => {
-    console.log(`Server Li Ono Niha aktif di http://localhost:${PORT}`);
+const dbReady = inisialisasiDatabase();
+
+if (!process.env.VERCEL) {
+  dbReady.then(() => {
+    app.listen(PORT, () => {
+      console.log(`Server Li Ono Niha aktif di http://localhost:${PORT}`);
+    });
   });
-});
+}
+
+export default async function handler(req, res) {
+  await dbReady;
+  return app(req, res);
+}
