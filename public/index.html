@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Li Ono Niha — AI Bahasa & Budaya 4 Wilayah Nias</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231c1917'/%3E%3Cpath d='M10 35C18 28 25 18 32 10C39 18 46 28 54 35H45C39 29 35 23 32 18C29 23 25 29 19 35H10Z' fill='%23dc2626'/%3E%3Cpath d='M21 38L32 25L43 38H21Z' fill='%23f59e0b'/%3E%3Cpath d='M17 44H47L42 53H22L17 44Z' fill='%23f59e0b'/%3E%3Ccircle cx='32' cy='19' r='2.8' fill='%23faf7f2'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-main: #faf7f2;
+      --bg-panel: #f2ece1;
+      --bg-card: #ffffff;
+      --bg-input: #ffffff;
+      --bg-subtle: #ebe2d3;
+      --border-nias: #dfd3c0;
+      --oyo-red: #b91c1c;
+      --oyo-red-dark: #991b1b;
+      --oyo-red-soft: rgba(185, 28, 28, 0.1);
+      --auso-gold: #d97706;
+      --auso-gold-bright: #f59e0b;
+      --auso-gold-soft: rgba(217, 119, 6, 0.12);
+      --text-primary: #1c1917;
+      --text-secondary: #57534e;
+      --text-on-red: #faf7f2;
+      --shadow-card: 0 4px 18px rgba(28, 25, 23, 0.06);
+      --topbar-bg: rgba(250, 247, 242, 0.92);
+    }
+
+    body.dark-theme {
+      --bg-main: #141210;
+      --bg-panel: #1b1815;
+      --bg-card: #24201c;
+      --bg-input: #2c2722;
+      --bg-subtle: #332d27;
+      --border-nias: #3f3730;
+      --oyo-red: #dc2626;
+      --oyo-red-dark: #b91c1c;
+      --oyo-red-soft: rgba(220, 38, 38, 0.18);
+      --auso-gold: #f59e0b;
+      --auso-gold-bright: #fbbf24;
+      --auso-gold-soft: rgba(245, 158, 11, 0.15);
+      --text-primary: #faf6f0;
+      --text-secondary: #b8aea6;
+      --text-on-red: #faf6f0;
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.28);
+      --topbar-bg: rgba(27, 24, 21, 0.92);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg-main);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .nias-ornament-bar {
+      height: 8px;
+      width: 100%;
+      background-color: #1c1917;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='8' viewBox='0 0 48 8'%3E%3Cpolygon points='0,8 12,0 24,8' fill='%23b91c1c'/%3E%3Cpolygon points='12,0 24,8 36,0' fill='%23f59e0b'/%3E%3Cpolygon points='24,8 36,0 48,8' fill='%23faf7f2'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+      border-bottom: 1px solid var(--border-nias);
+      flex-shrink: 0;
+    }
+
+    .app-layout { display: flex; flex: 1; overflow: hidden; position: relative; }
+
+    .sidebar {
+      width: 298px;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-nias);
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 12px;
+      z-index: 40;
+      transition: transform 0.25s ease, background-color 0.25s ease;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 35;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-nias);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.18rem;
+      color: var(--oyo-red);
+      letter-spacing: 0.2px;
+    }
+    body.dark-theme .brand-title { color: var(--auso-gold-bright); }
+    .brand-sub { font-size: 0.75rem; color: var(--text-secondary); font-weight: 500; }
+
+    .btn-new {
+      background: linear-gradient(135deg, var(--oyo-red), var(--oyo-red-dark));
+      border: 1px solid var(--oyo-red-dark);
+      color: var(--text-on-red);
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+      font-weight: 700;
+      font-size: 0.86rem;
+      box-shadow: 0 3px 10px rgba(185, 28, 28, 0.22);
+      transition: 0.2s;
+    }
+    .btn-new:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+    .btn-suggest-side {
+      background: var(--bg-card);
+      border: 1px dashed var(--auso-gold);
+      color: var(--auso-gold);
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.83rem;
+      transition: 0.2s;
+    }
+    .btn-suggest-side:hover {
+      background: var(--auso-gold-soft);
+      border-style: solid;
+    }
+
+    .control-group { display: flex; flex-direction: column; gap: 4px; }
+    .control-group label {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.75px;
+      font-weight: 700;
+    }
+    select {
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-nias);
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    select:focus { border-color: var(--auso-gold); }
+
+    .history-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 75px;
+      overflow: hidden;
+      border-top: 1px solid var(--border-nias);
+      padding-top: 10px;
+    }
+    .history-title {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 2px;
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-nias);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: var(--text-primary);
+      cursor: pointer;
+      gap: 6px;
+      transition: 0.18s;
+    }
+    .history-item:hover, .history-item.active {
+      border-color: var(--auso-gold);
+      background: var(--auso-gold-soft);
+    }
+    .history-item span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .btn-del-sesi {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 0.95rem;
+      padding: 0 4px;
+    }
+    .btn-del-sesi:hover { color: var(--oyo-red); }
+
+    .sidebar-footer { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border-nias); }
+    .user-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-nias);
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .btn-auth-mini {
+      background: var(--oyo-red);
+      color: var(--text-on-red);
+      border: none;
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-width: 0;
+      background:
+        radial-gradient(circle at top right, rgba(217, 119, 6, 0.08), transparent 45%),
+        radial-gradient(circle at bottom left, rgba(185, 28, 28, 0.06), transparent 45%);
+    }
+
+    .topbar {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border-nias);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      background: var(--topbar-bg);
+      backdrop-filter: blur(8px);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .btn-menu-mobile {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-nias);
+      color: var(--oyo-red);
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 1.05rem;
+      cursor: pointer;
+    }
+
+    .btn-theme-toggle {
+      background: var(--bg-card);
+      border: 1px solid var(--border-nias);
+      color: var(--text-primary);
+      width: 30px;
+      height: 28px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+    }
+    .btn-theme-toggle:hover { border-color: var(--auso-gold); }
+
+    .lang-switch {
+      display: flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-nias);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--oyo-red);
+      color: var(--text-on-red);
+    }
+
+    .dialect-pill {
+      background: var(--auso-gold-soft);
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      color: var(--auso-gold);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .chat-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-width: 880px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .welcome { margin: auto; text-align: center; max-width: 660px; padding: 12px 0; }
+    .welcome-logo {
+      margin: 0 auto 14px;
+      width: 82px;
+      height: 82px;
+      filter: drop-shadow(0 8px 16px rgba(185, 28, 28, 0.18));
+    }
+    .welcome-crest {
+      display: inline-block;
+      padding: 5px 15px;
+      border-radius: 999px;
+      background: var(--oyo-red-soft);
+      border: 1px solid rgba(185, 28, 28, 0.25);
+      color: var(--oyo-red);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    body.dark-theme .welcome-crest { color: #fca5a5; }
+    .welcome h1 { font-size: 2.1rem; margin-bottom: 8px; letter-spacing: -0.3px; }
+    .welcome h1 span {
+      background: linear-gradient(135deg, var(--oyo-red), var(--auso-gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .welcome p { color: var(--text-secondary); margin-bottom: 24px; line-height: 1.6; font-size: 0.95rem; }
+
+    .starter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: left; }
+    .starter-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-nias);
+      border-left: 4px solid var(--auso-gold);
+      padding: 14px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.87rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      box-shadow: var(--shadow-card);
+      transition: 0.2s;
+      line-height: 1.45;
+    }
+    .starter-card:hover {
+      border-color: var(--oyo-red);
+      border-left-color: var(--oyo-red);
+      transform: translateY(-2px);
+    }
+
+    .msg { display: flex; flex-direction: column; gap: 6px; max-width: 90%; line-height: 1.65; }
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, var(--oyo-red), var(--oyo-red-dark));
+      color: var(--text-on-red);
+      padding: 12px 16px;
+      border-radius: 16px 16px 3px 16px;
+      box-shadow: 0 4px 14px rgba(185, 28, 28, 0.2);
+      font-weight: 500;
+    }
+    .msg.ai { align-self: flex-start; width: 100%; }
+    .ai-header {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--oyo-red);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    body.dark-theme .ai-header { color: var(--auso-gold-bright); }
+    .audit-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(22, 163, 74, 0.12);
+      border: 1px solid rgba(22, 163, 74, 0.35);
+      color: #15803d;
+    }
+    body.dark-theme .audit-badge {
+      background: rgba(34, 197, 94, 0.15);
+      border-color: rgba(34, 197, 94, 0.42);
+      color: #86efac;
+    }
+    .audit-badge.sedang {
+      background: var(--auso-gold-soft);
+      border-color: rgba(217, 119, 6, 0.4);
+      color: var(--auso-gold);
+    }
+
+    .ai-body {
+      background: var(--bg-card);
+      padding: 16px 18px;
+      border-radius: 3px 16px 16px 16px;
+      border: 1px solid var(--border-nias);
+      border-top: 3px solid var(--auso-gold);
+      box-shadow: var(--shadow-card);
+      word-wrap: break-word;
+    }
+
+    .citation-box {
+      margin-top: 13px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--border-nias);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+    .citation-tag {
+      display: inline-block;
+      background: var(--auso-gold-soft);
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      padding: 3px 9px;
+      border-radius: 6px;
+      margin: 4px 4px 0 0;
+      color: var(--auso-gold);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    a.citation-tag:hover {
+      background: rgba(217, 119, 6, 0.22);
+      text-decoration: underline;
+    }
+    .btn-koreksi-inline {
+      margin-top: 11px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-nias);
+      color: var(--text-secondary);
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-koreksi-inline:hover { border-color: var(--oyo-red); color: var(--oyo-red); }
+
+    .input-wrapper {
+      max-width: 880px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 10px 20px 18px;
+    }
+    .char-toolbar { display: flex; gap: 6px; margin-bottom: 8px; align-items: center; flex-wrap: wrap; }
+    .char-toolbar span { font-size: 0.76rem; color: var(--text-secondary); font-weight: 600; margin-right: 4px; }
+    .char-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-nias);
+      color: var(--oyo-red);
+      padding: 3px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      transition: 0.15s;
+    }
+    body.dark-theme .char-btn { color: var(--auso-gold-bright); }
+    .char-btn:hover { border-color: var(--auso-gold); background: var(--auso-gold-soft); }
+
+    .input-box {
+      display: flex;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-nias);
+      padding: 10px 12px;
+      border-radius: 14px;
+      align-items: flex-end;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.2s;
+    }
+    .input-box:focus-within { border-color: var(--auso-gold); }
+    textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      resize: none;
+      font-size: 0.95rem;
+      max-height: 110px;
+      outline: none;
+      line-height: 1.45;
+    }
+    .btn-mic {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-nias);
+      color: var(--oyo-red);
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: 0.2s;
+    }
+    body.dark-theme .btn-mic { color: var(--auso-gold-bright); }
+    .btn-mic:hover { border-color: var(--auso-gold); }
+    .btn-mic.recording {
+      background: var(--oyo-red);
+      color: #fff;
+      border-color: var(--oyo-red-dark);
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.55); }
+      70% { box-shadow: 0 0 0 8px rgba(185, 28, 28, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0); }
+    }
+    .btn-send {
+      background: linear-gradient(135deg, var(--auso-gold), #b45309);
+      color: #ffffff;
+      border: none;
+      height: 38px;
+      padding: 0 18px;
+      border-radius: 9px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: 0.2s;
+    }
+    .btn-send:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-send:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.68);
+      backdrop-filter: blur(3px);
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-nias);
+      border-top: 4px solid var(--oyo-red);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 440px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    }
+    .modal-card h3 { color: var(--oyo-red); font-size: 1.25rem; }
+    body.dark-theme .modal-card h3 { color: var(--auso-gold-bright); }
+    .modal-card input, .modal-card select {
+      width: 100%;
+      background: var(--bg-main);
+      border: 1px solid var(--border-nias);
+      color: var(--text-primary);
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 0.92rem;
+    }
+    .tab-auth { display: flex; gap: 8px; border-bottom: 1px solid var(--border-nias); padding-bottom: 10px; }
+    .tab-btn {
+      flex: 1;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-nias);
+      color: var(--text-secondary);
+      padding: 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab-btn.active { background: var(--oyo-red); color: #fff; border-color: var(--oyo-red-dark); }
+    .auth-error {
+      color: var(--oyo-red);
+      background: var(--oyo-red-soft);
+      border: 1px solid rgba(185, 28, 28, 0.3);
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      display: none;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+    .btn-cancel {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-nias);
+      padding: 9px 15px;
+      border-radius: 9px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-suara-nias {
+      margin-top: 10px;
+      margin-right: 6px;
+      background: var(--auso-gold-soft);
+      border: 1px solid rgba(217, 119, 6, 0.4);
+      color: var(--auso-gold);
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-suara-nias:hover {
+      background: rgba(217, 119, 6, 0.22);
+    }
+
+    @media (max-width: 820px) {
+      .sidebar {
+        position: fixed;
+        top: 8px;
+        bottom: 0;
+        left: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-backdrop.open { display: block; }
+      .btn-menu-mobile { display: inline-block; }
+      .starter-grid { grid-template-columns: 1fr; }
+      .topbar-desc { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="nias-ornament-bar"></div>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
+
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-box">
+        <svg width="44" height="44" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+          <defs>
+            <linearGradient id="bgCrestSide" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#292524"/>
+              <stop offset="100%" stop-color="#141210"/>
+            </linearGradient>
+            <linearGradient id="goldCrestSide" x1="16" y1="24" x2="48" y2="54" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fbbf24"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </linearGradient>
+            <linearGradient id="redRoofSide" x1="10" y1="10" x2="54" y2="36" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ef4444"/>
+              <stop offset="100%" stop-color="#991b1b"/>
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="16" fill="url(#bgCrestSide)" stroke="#d97706" stroke-width="2.2"/>
+          <path d="M32 6L35 11H29L32 6Z" fill="#fbbf24"/>
+          <path d="M9 35C18 29 25 20 32 11C39 20 46 29 55 35H46C39.5 29.5 35 24 32 18.5C29 24 24.5 29.5 18 35H9Z" fill="url(#redRoofSide)"/>
+          <path d="M21 38L32 25L43 38H21Z" fill="url(#goldCrestSide)"/>
+          <line x1="32" y1="29.5" x2="32" y2="35.5" stroke="#1c1917" stroke-width="2" stroke-linecap="round"/>
+          <line x1="28.5" y1="31.5" x2="28.5" y2="35.5" stroke="#1c1917" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="35.5" y1="31.5" x2="35.5" y2="35.5" stroke="#1c1917" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M17 42H47L43 52H21L17 42Z" fill="url(#goldCrestSide)"/>
+          <path d="M24 47L28 43L32 47L36 43L40 47" stroke="#991b1b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <div class="brand-title">Li Ono Niha</div>
+          <div class="brand-sub" id="brandSub">AI Bahasa 4 Wilayah Nias</div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-new" id="btnNewChat" onclick="resetChat()">+ Obrolan Baru</button>
+
+      <div class="control-group">
+        <label id="labelWilayah" for="wilayah">Wilayah / Dialek Nias</label>
+        <select id="wilayah">
+          <option value="Umum" id="optUmum">Umum (Standar Tanö Niha)</option>
+          <option value="Nias Induk">Nias Induk</option>
+          <option value="Nias Selatan">Nias Selatan</option>
+          <option value="Nias Utara">Nias Utara</option>
+          <option value="Nias Barat">Nias Barat</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label id="labelMode" for="mode">Mode Layanan AI</label>
+        <select id="mode">
+          <option value="Penerjemah & Percakapan" id="optMode1">Penerjemah & Percakapan</option>
+          <option value="Tutor Tata Bahasa & Mutasi" id="optMode2">Tutor Tata Bahasa & Mutasi</option>
+          <option value="Perbandingan Dialek 4 Wilayah" id="optMode3">Perbandingan Dialek 4 Wilayah</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label id="labelProvider" for="providerAI">Mesin AI</label>
+        <select id="providerAI">
+          <option value="auto" id="optProviderAuto">Auto (Gemini + Multi-AI)</option>
+          <option value="gemini">Google Gemini</option>
+          <option value="groq">Groq (Super Cepat)</option>
+          <option value="openai">ChatGPT (OpenAI)</option>
+          <option value="claude">Claude (Anthropic)</option>
+        </select>
+      </div>
+
+      <button type="button" class="btn-suggest-side" id="btnSuggestSide" onclick="bukaModalUsulan()">+ Usulkan Kosakata Daerah</button>
+
+      <div class="history-section">
+        <div class="history-title" id="historyTitle">Histori Pencarian Anda</div>
+        <div class="history-list" id="historyList">
+          <div style="font-size:0.8rem; color:var(--text-secondary);">Masuk untuk melihat histori percakapan.</div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-box" id="userBox">
+          <span id="userLabel">Pengunjung Publik</span>
+          <button type="button" class="btn-auth-mini" id="btnAuthAction" onclick="bukaModalAuth()">Masuk</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="btn-menu-mobile" onclick="toggleSidebar(true)">☰</button>
+          <span class="topbar-desc" id="topbarDesc">Portal Pelestarian Li Niha • Terverifikasi Penutur Asli</span>
+        </div>
+        <div class="topbar-right">
+          <button type="button" class="btn-theme-toggle" id="btnThemeToggle" title="Ganti Tema Terang / Gelap" onclick="toggleTema()">🌙</button>
+          <div class="lang-switch">
+            <button type="button" class="lang-btn active" id="btnLangId" onclick="setBahasaUI('id')">ID</button>
+            <button type="button" class="lang-btn" id="btnLangEn" onclick="setBahasaUI('en')">EN</button>
+          </div>
+          <span class="dialect-pill" id="infoAktif">Wilayah: Umum</span>
+        </div>
+      </div>
+
+      <div class="chat-container" id="chatContainer">
+        <div class="welcome" id="welcomeScreen">
+          <div class="welcome-logo">
+            <svg width="82" height="82" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="bgCrestHero" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#292524"/>
+                  <stop offset="100%" stop-color="#141210"/>
+                </linearGradient>
+                <linearGradient id="goldCrestHero" x1="16" y1="24" x2="48" y2="54" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#fbbf24"/>
+                  <stop offset="100%" stop-color="#d97706"/>
+                </linearGradient>
+                <linearGradient id="redRoofHero" x1="10" y1="10" x2="54" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ef4444"/>
+                  <stop offset="100%" stop-color="#991b1b"/>
+                </linearGradient>
+              </defs>
+              <rect width="64" height="64" rx="18" fill="url(#bgCrestHero)" stroke="#d97706" stroke-width="2.4"/>
+              <path d="M32 6L35 11H29L32 6Z" fill="#fbbf24"/>
+              <path d="M9 35C18 29 25 20 32 11C39 20 46 29 55 35H46C39.5 29.5 35 24 32 18.5C29 24 24.5 29.5 18 35H9Z" fill="url(#redRoofHero)"/>
+              <path d="M21 38L32 25L43 38H21Z" fill="url(#goldCrestHero)"/>
+              <line x1="32" y1="29.5" x2="32" y2="35.5" stroke="#1c1917" stroke-width="2" stroke-linecap="round"/>
+              <line x1="28.5" y1="31.5" x2="28.5" y2="35.5" stroke="#1c1917" stroke-width="1.8" stroke-linecap="round"/>
+              <line x1="35.5" y1="31.5" x2="35.5" y2="35.5" stroke="#1c1917" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M17 42H47L43 52H21L17 42Z" fill="url(#goldCrestHero)"/>
+              <path d="M24 47L28 43L32 47L36 43L40 47" stroke="#991b1b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="welcome-crest">Kab. Nias • Nias Selatan • Nias Utara • Nias Barat</div>
+          <h1><span>Ya'ahowu!</span></h1>
+          <p id="welcomeDesc">Asisten cerdas bahasa dan budaya Ono Niha. Ketik pertanyaan atau gunakan mikrofon suara untuk menerjemahkan, mempelajari mutasi konsonan, dan membandingkan dialek 4 wilayah Nias.</p>
+          <div class="starter-grid">
+            <div class="starter-card" id="starter0" onclick="pakaiContoh(0)">
+              Bandingkan dialek dan penggunaan huruf ŵ di 4 wilayah Nias
+            </div>
+            <div class="starter-card" id="starter1" onclick="pakaiContoh(1)">
+              Jelaskan mutasi konsonan kata "omo" menjadi "nomo"
+            </div>
+            <div class="starter-card" id="starter2" onclick="pakaiContoh(2)">
+              Arti dan konteks kata "Fa’aŵösa" di Nias Utara
+            </div>
+            <div class="starter-card" id="starter3" onclick="pakaiContoh(3)">
+              Cara menyapa dan menyambut tamu dengan sopan dalam Li Niha
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-wrapper">
+        <div class="char-toolbar">
+          <span id="charLabel">Ortografi Nias:</span>
+          <button class="char-btn" type="button" onclick="sisipkanHuruf('ö')">ö</button>
+          <button class="char-btn" type="button" onclick="sisipkanHuruf('Ö')">Ö</button>
+          <button class="char-btn" type="button" onclick="sisipkanHuruf('ŵ')">ŵ</button>
+          <button class="char-btn" type="button" onclick="sisipkanHuruf('Ŵ')">Ŵ</button>
+        </div>
+        <div class="input-box">
+          <textarea id="inputPesan" rows="1" placeholder="Ketik kata atau kalimat dalam Bahasa Indonesia atau Li Niha..."></textarea>
+          <button class="btn-mic" id="btnMic" type="button" title="Rekam Suara" onclick="toggleRekamSuara()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="22"/>
+            </svg>
+          </button>
+          <button type="button" class="btn-send" id="btnKirim" onclick="kirimPesan()">Kirim</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Login / Daftar Pengguna -->
+  <div class="modal-overlay" id="modalAuth">
+    <div class="modal-card">
+      <h3 id="modalAuthTitle">Masuk ke Li Ono Niha</h3>
+      <p id="modalAuthDesc" style="font-size:0.84rem; color:var(--text-secondary);">Masuk atau daftar akun gratis untuk menyimpan riwayat percakapan Anda di berbagai perangkat.</p>
+
+      <div class="tab-auth">
+        <button type="button" class="tab-btn active" id="tabLogin" onclick="pilihTabAuth('login')">Masuk</button>
+        <button type="button" class="tab-btn" id="tabRegister" onclick="pilihTabAuth('register')">Daftar Akun</button>
+      </div>
+
+      <div class="auth-error" id="authError"></div>
+
+      <form id="formAuth" style="display:flex; flex-direction:column; gap:10px;">
+        <input type="text" id="authNama" autocomplete="name" placeholder="Nama Lengkap *" style="display:none;" />
+        <select id="authWilayah" style="display:none;">
+          <option value="Umum">Asal Wilayah: Umum / Perantauan</option>
+          <option value="Nias Induk">Nias Induk</option>
+          <option value="Nias Selatan">Nias Selatan</option>
+          <option value="Nias Utara">Nias Utara</option>
+          <option value="Nias Barat">Nias Barat</option>
+        </select>
+        <input type="email" id="authEmail" autocomplete="email" required placeholder="Alamat Email *" />
+        <input type="password" id="authPassword" autocomplete="current-password" minlength="4" required placeholder="Kata Sandi *" />
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="btnCancelAuth" onclick="tutupModalAuth()">Nanti Saja</button>
+          <button type="submit" class="btn-send" id="btnSubmitAuth">Masuk Sekarang</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Usulan Koreksi / Kosakata Publik -->
+  <div class="modal-overlay" id="modalUsulan">
+    <form class="modal-card" id="formUsulan">
+      <h3 id="modalUsulTitle">Usulkan Kosakata / Koreksi Dialek</h3>
+      <p id="modalUsulDesc" style="font-size:0.84rem; color:var(--text-secondary);">Kontribusi Anda akan ditinjau oleh kurator penutur asli sebelum masuk ke database utama AI.</p>
+      <select id="usulWilayah">
+        <option value="Umum">Umum (Semua Wilayah)</option>
+        <option value="Nias Induk">Nias Induk</option>
+        <option value="Nias Selatan">Nias Selatan</option>
+        <option value="Nias Utara">Nias Utara</option>
+        <option value="Nias Barat">Nias Barat</option>
+      </select>
+      <input type="text" id="usulIndo" required placeholder="Arti Bahasa Indonesia *" />
+      <input type="text" id="usulNias" required placeholder="Kosakata / Frasa Bahasa Nias (gunakan ö / ŵ) *" />
+      <input type="text" id="usulPelafalan" placeholder="Cara pelafalan (contoh: Fa-a-wo-sa)" />
+      <input type="text" id="usulContoh" placeholder="Contoh kalimat penggunaan" />
+      <input type="text" id="usulNama" placeholder="Nama Anda / Asal Kecamatan (opsional)" />
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="btnCancelUsul" onclick="tutupModalUsulan()">Batal</button>
+        <button type="submit" class="btn-send" id="btnSubmitUsul">Kirim Usulan</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const TOKEN_KEY = 'li_ono_niha_user_token';
+    const USER_KEY = 'li_ono_niha_user_data';
+    const ADMIN_SESSION_KEY = 'li_ono_niha_admin_pass';
+    const LANG_KEY = 'li_ono_niha_ui_lang';
+    const THEME_KEY = 'li_ono_niha_ui_theme';
+
+    const chatContainer = document.getElementById('chatContainer');
+    const welcomeScreen = document.getElementById('welcomeScreen');
+    const inputPesan = document.getElementById('inputPesan');
+    const btnKirim = document.getElementById('btnKirim');
+    const selectWilayah = document.getElementById('wilayah');
+    const selectMode = document.getElementById('mode');
+    const selectProvider = document.getElementById('providerAI');
+
+    let bahasaUI = localStorage.getItem(LANG_KEY) || 'id';
+    let modeAuth = 'login';
+    let sesiAktifId = '';
+    let riwayatChat = [];
+
+    async function bacaJsonAman(res) {
+      const teks = await res.text();
+      try {
+        return JSON.parse(teks);
+      } catch {
+        return { error: `Respons server tidak valid (HTTP ${res.status}).` };
+      }
+    }
+
+    function terapkanTema(tema) {
+      const isDark = tema === 'dark';
+      document.body.classList.toggle('dark-theme', isDark);
+      const btn = document.getElementById('btnThemeToggle');
+      if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    }
+
+    function toggleTema() {
+      const sedangGelap = document.body.classList.contains('dark-theme');
+      terapkanTema(sedangGelap ? 'light' : 'dark');
+    }
+
+    terapkanTema(localStorage.getItem(THEME_KEY) || 'light');
+
+    const KAMUS_UI = {
+      id: {
+        brandSub: 'AI Bahasa 4 Wilayah Nias',
+        btnNewChat: '+ Obrolan Baru',
+        labelWilayah: 'Wilayah / Dialek Nias',
+        optUmum: 'Umum (Standar Tanö Niha)',
+        labelMode: 'Mode Layanan AI',
+        optMode1: 'Penerjemah & Percakapan',
+        optMode2: 'Tutor Tata Bahasa & Mutasi',
+        optMode3: 'Perbandingan Dialek 4 Wilayah',
+        labelProvider: 'Mesin AI',
+        optProviderAuto: 'Auto (Gemini + Multi-AI)',
+        btnSuggestSide: '+ Usulkan Kosakata Daerah',
+        historyTitle: 'Histori Pencarian Anda',
+        historyLoggedOut: 'Masuk untuk menyimpan histori pencarian.',
+        historyEmpty: 'Belum ada riwayat obrolan.',
+        guestLabel: 'Pengunjung Publik',
+        btnLogin: 'Masuk',
+        btnLogout: 'Keluar',
+        topbarDesc: 'Portal Pelestarian Li Niha • Terverifikasi Penutur Asli',
+        wilayahPrefix: 'Wilayah',
+        welcomeDesc: 'Asisten cerdas bahasa dan budaya Ono Niha. Ketik pertanyaan atau gunakan mikrofon suara untuk menerjemahkan, mempelajari mutasi konsonan, dan membandingkan dialek 4 wilayah Nias.',
+        starterLabels: [
+          'Bandingkan dialek dan penggunaan huruf ŵ di 4 wilayah Nias',
+          'Jelaskan mutasi konsonan kata "omo" menjadi "nomo"',
+          'Arti dan konteks kata "Fa’aŵösa" di Nias Utara',
+          'Cara menyapa dan menyambut tamu dengan sopan dalam Li Niha'
+        ],
+        starterQueries: [
+          'Bagaimana perbedaan penggunaan huruf ŵ dan variasi dialek di Nias Utara, Nias Selatan, Nias Barat, dan Nias Induk?',
+          'Jelaskan perubahan kata omo menjadi nomo pada kalimat Ae mangan ba nomo',
+          'Apa arti dan konteks penggunaan kata Fa’aŵösa dalam dialek Nias Utara?',
+          'Bagaimana cara menyapa tamu dengan sopan dalam Bahasa Nias?'
+        ],
+        charLabel: 'Ortografi Nias:',
+        inputPlaceholder: 'Ketik kata atau kalimat dalam Bahasa Indonesia atau Li Niha...',
+        btnSend: 'Kirim',
+        micRecording: 'Sedang merekam suara... Klik mikrofon lagi untuk selesai',
+        micProcessing: 'Mengenali suara Anda...',
+        loadingText: 'Menelusuri kamus wilayah',
+        refTitle: 'Referensi Terverifikasi:',
+        badgeVerified: 'Terverifikasi AI',
+        badgeKamus: 'Kamus Lokal',
+        badgeKorpus: 'Korpus Nias',
+        btnSuaraPlay: '🔊 Dengar Pelafalan',
+        btnSuaraStop: '⏹️ Hentikan Suara',
+        btnKoreksi: 'Usulkan Perbaikan Dialek Wilayah Ini',
+        modalAuthTitle: 'Masuk ke Li Ono Niha',
+        modalAuthDesc: 'Masuk atau daftar akun gratis untuk menyimpan riwayat percakapan Anda di berbagai perangkat.',
+        tabLogin: 'Masuk',
+        tabRegister: 'Daftar Akun',
+        btnCancelAuth: 'Nanti Saja',
+        btnSubmitLogin: 'Masuk Sekarang',
+        btnSubmitRegister: 'Daftar & Mulai',
+        authProcessing: 'Memproses...',
+        modalUsulTitle: 'Usulkan Kosakata / Koreksi Dialek',
+        modalUsulDesc: 'Kontribusi Anda akan ditinjau oleh kurator penutur asli sebelum masuk ke database utama AI.',
+        btnCancelUsul: 'Batal',
+        btnSubmitUsul: 'Kirim Usulan'
+      },
+      en: {
+        brandSub: 'AI for 4 Nias Dialect Regions',
+        btnNewChat: '+ New Chat',
+        labelWilayah: 'Nias Region / Dialect',
+        optUmum: 'General (Standard Tanö Niha)',
+        labelMode: 'AI Service Mode',
+        optMode1: 'Translator & Conversation',
+        optMode2: 'Grammar & Consonant Mutation Tutor',
+        optMode3: '4-Region Dialect Comparison',
+        labelProvider: 'AI Engine',
+        optProviderAuto: 'Auto (Gemini + Multi-AI)',
+        btnSuggestSide: '+ Suggest Regional Vocabulary',
+        historyTitle: 'Your Chat History',
+        historyLoggedOut: 'Sign in to save your chat history.',
+        historyEmpty: 'No chat history yet.',
+        guestLabel: 'Public Guest',
+        btnLogin: 'Sign In',
+        btnLogout: 'Sign Out',
+        topbarDesc: 'Li Niha Preservation Portal • Native Speaker Verified',
+        wilayahPrefix: 'Region',
+        welcomeDesc: 'Smart assistant for Ono Niha language and culture. Type a question or use the voice microphone to translate, learn consonant mutations, and compare all 4 Nias regional dialects.',
+        starterLabels: [
+          'Compare dialects and the letter ŵ across the 4 Nias regions',
+          'Explain consonant mutation from "omo" to "nomo"',
+          'Meaning and context of "Fa’aŵösa" in North Nias',
+          'How to politely greet and welcome guests in Nias language'
+        ],
+        starterQueries: [
+          'How do the letter ŵ and dialect variations differ across North Nias, South Nias, West Nias, and Nias Induk?',
+          'Explain the consonant mutation of "omo" into "nomo" in the sentence Ae mangan ba nomo',
+          'What is the meaning and cultural context of the word Fa’aŵösa in the North Nias dialect?',
+          'How do you politely greet and welcome guests in the Nias language (Li Niha)?'
+        ],
+        charLabel: 'Nias Orthography:',
+        inputPlaceholder: 'Type a word or sentence in English, Indonesian, or Li Niha...',
+        btnSend: 'Send',
+        micRecording: 'Recording voice... Click microphone again to finish',
+        micProcessing: 'Transcribing your voice...',
+        loadingText: 'Searching dictionary for region',
+        refTitle: 'Verified References:',
+        badgeVerified: 'AI Verified',
+        badgeKamus: 'Local Dict',
+        badgeKorpus: 'Nias Corpus',
+        btnSuaraPlay: '🔊 Listen Pronunciation',
+        btnSuaraStop: '⏹️ Stop Audio',
+        btnKoreksi: 'Suggest Dialect Correction',
+        modalAuthTitle: 'Sign In to Li Ono Niha',
+        modalAuthDesc: 'Sign in or create a free account to save your conversation history across devices.',
+        tabLogin: 'Sign In',
+        tabRegister: 'Register',
+        btnCancelAuth: 'Maybe Later',
+        btnSubmitLogin: 'Sign In Now',
+        btnSubmitRegister: 'Register & Start',
+        authProcessing: 'Processing...',
+        modalUsulTitle: 'Suggest Vocabulary / Dialect Correction',
+        modalUsulDesc: 'Your contribution will be reviewed by native speaker curators before entering the main AI database.',
+        btnCancelUsul: 'Cancel',
+        btnSubmitUsul: 'Submit Suggestion'
+      }
+    };
+
+    let mediaRecorder = null;
+    let sedangMerekam = false;
+    let potonganAudio = [];
+
+    function sesuaikanTinggiInput() {
+      inputPesan.style.height = 'auto';
+      inputPesan.style.height = Math.min(inputPesan.scrollHeight, 110) + 'px';
+    }
+
+    inputPesan.addEventListener('input', sesuaikanTinggiInput);
+
+    function setBahasaUI(lang) {
+      bahasaUI = lang === 'en' ? 'en' : 'id';
+      localStorage.setItem(LANG_KEY, bahasaUI);
+      const t = KAMUS_UI[bahasaUI];
+
+      document.getElementById('btnLangId').classList.toggle('active', bahasaUI === 'id');
+      document.getElementById('btnLangEn').classList.toggle('active', bahasaUI === 'en');
+
+      document.getElementById('brandSub').textContent = t.brandSub;
+      document.getElementById('btnNewChat').textContent = t.btnNewChat;
+      document.getElementById('labelWilayah').textContent = t.labelWilayah;
+      document.getElementById('optUmum').textContent = t.optUmum;
+      document.getElementById('labelMode').textContent = t.labelMode;
+      document.getElementById('optMode1').textContent = t.optMode1;
+      document.getElementById('optMode2').textContent = t.optMode2;
+      document.getElementById('optMode3').textContent = t.optMode3;
+      document.getElementById('labelProvider').textContent = t.labelProvider;
+      document.getElementById('optProviderAuto').textContent = t.optProviderAuto;
+      document.getElementById('btnSuggestSide').textContent = t.btnSuggestSide;
+      document.getElementById('historyTitle').textContent = t.historyTitle;
+      document.getElementById('topbarDesc').textContent = t.topbarDesc;
+      document.getElementById('infoAktif').textContent = `${t.wilayahPrefix}: ${selectWilayah.value}`;
+      document.getElementById('welcomeDesc').textContent = t.welcomeDesc;
+
+      for (let i = 0; i < 4; i++) {
+        const el = document.getElementById(`starter${i}`);
+        if (el) el.textContent = t.starterLabels[i];
+      }
+
+      document.getElementById('charLabel').textContent = t.charLabel;
+      inputPesan.placeholder = t.inputPlaceholder;
+      document.getElementById('btnKirim').textContent = t.btnSend;
+
+      document.getElementById('modalAuthTitle').textContent = t.modalAuthTitle;
+      document.getElementById('modalAuthDesc').textContent = t.modalAuthDesc;
+      document.getElementById('tabLogin').textContent = t.tabLogin;
+      document.getElementById('tabRegister').textContent = t.tabRegister;
+      document.getElementById('btnCancelAuth').textContent = t.btnCancelAuth;
+      document.getElementById('btnSubmitAuth').textContent = modeAuth === 'register' ? t.btnSubmitRegister : t.btnSubmitLogin;
+
+      document.getElementById('modalUsulTitle').textContent = t.modalUsulTitle;
+      document.getElementById('modalUsulDesc').textContent = t.modalUsulDesc;
+      document.getElementById('btnCancelUsul').textContent = t.btnCancelUsul;
+      document.getElementById('btnSubmitUsul').textContent = t.btnSubmitUsul;
+
+      perbaruiTampilanAkun();
+    }
+
+    function toggleSidebar(buka) {
+      document.getElementById('sidebar').classList.toggle('open', buka);
+      document.getElementById('sidebarBackdrop').classList.toggle('open', buka);
+    }
+
+    selectWilayah.addEventListener('change', () => {
+      const t = KAMUS_UI[bahasaUI];
+      document.getElementById('infoAktif').textContent = `${t.wilayahPrefix}: ${selectWilayah.value}`;
+    });
+
+    function getUserToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
+    function getUserData() {
+      try { return JSON.parse(localStorage.getItem(USER_KEY) || 'null'); } catch { return null; }
+    }
+
+    function terapkanWilayahUser(user) {
+      if (!user || !user.wilayah_asal) return;
+      const opsiAda = Array.from(selectWilayah.options).some((opt) => opt.value === user.wilayah_asal);
+      if (opsiAda) {
+        selectWilayah.value = user.wilayah_asal;
+        const t = KAMUS_UI[bahasaUI];
+        document.getElementById('infoAktif').textContent = `${t.wilayahPrefix}: ${selectWilayah.value}`;
+      }
+    }
+
+    function perbaruiTampilanAkun() {
+      const t = KAMUS_UI[bahasaUI];
+      const user = getUserData();
+      const label = document.getElementById('userLabel');
+      const btn = document.getElementById('btnAuthAction');
+      if (user && getUserToken()) {
+        label.textContent = user.nama;
+        btn.textContent = t.btnLogout;
+        btn.onclick = logoutUser;
+        muatHistoriSesi();
+      } else {
+        label.textContent = t.guestLabel;
+        btn.textContent = t.btnLogin;
+        btn.onclick = () => bukaModalAuth();
+        document.getElementById('historyList').innerHTML =
+          `<div style="font-size:0.8rem; color:var(--text-secondary);">${t.historyLoggedOut}</div>`;
+      }
+    }
+
+    function bukaModalAuth() {
+      document.getElementById('authError').style.display = 'none';
+      document.getElementById('authPassword').value = '';
+      document.getElementById('modalAuth').style.display = 'flex';
+    }
+
+    function tutupModalAuth() {
+      document.getElementById('authPassword').value = '';
+      document.getElementById('modalAuth').style.display = 'none';
+    }
+
+    function pilihTabAuth(tab) {
+      const t = KAMUS_UI[bahasaUI];
+      modeAuth = tab;
+      document.getElementById('authError').style.display = 'none';
+      document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+      document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+      document.getElementById('authNama').style.display = tab === 'register' ? 'block' : 'none';
+      document.getElementById('authWilayah').style.display = tab === 'register' ? 'block' : 'none';
+      document.getElementById('authNama').required = tab === 'register';
+      document.getElementById('authPassword').autocomplete = tab === 'register' ? 'new-password' : 'current-password';
+      document.getElementById('btnSubmitAuth').textContent = tab === 'register' ? t.btnSubmitRegister : t.btnSubmitLogin;
+    }
+
+    document.getElementById('formAuth').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const t = KAMUS_UI[bahasaUI];
+      const errBox = document.getElementById('authError');
+      const btnSubmit = document.getElementById('btnSubmitAuth');
+      errBox.style.display = 'none';
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = t.authProcessing;
+
+      const endpoint = modeAuth === 'register' ? '/api/auth/register' : '/api/auth/login';
+      const payload = {
+        nama: document.getElementById('authNama').value.trim(),
+        wilayah_asal: document.getElementById('authWilayah').value,
+        email: document.getElementById('authEmail').value.trim(),
+        password: document.getElementById('authPassword').value
+      };
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await bacaJsonAman(res);
+
+        if (!res.ok) {
+          errBox.textContent = data.error || 'Gagal memproses akun.';
+          errBox.style.display = 'block';
+          return;
+        }
+
+        localStorage.setItem(TOKEN_KEY, data.token);
+        localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+
+        if (data.user && data.user.role === 'admin') {
+          sessionStorage.setItem(ADMIN_SESSION_KEY, data.token);
+          tutupModalAuth();
+          window.location.href = '/admin.html';
+          return;
+        }
+
+        terapkanWilayahUser(data.user);
+        tutupModalAuth();
+        perbaruiTampilanAkun();
+      } catch {
+        errBox.textContent = bahasaUI === 'en' ? 'Unable to reach server.' : 'Gagal terhubung ke server.';
+        errBox.style.display = 'block';
+      } finally {
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = modeAuth === 'register' ? t.btnSubmitRegister : t.btnSubmitLogin;
+      }
+    });
+
+    function logoutUser() {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      sesiAktifId = '';
+      resetChat();
+      perbaruiTampilanAkun();
+    }
+
+    async function muatHistoriSesi() {
+      const t = KAMUS_UI[bahasaUI];
+      const token = getUserToken();
+      if (!token) return;
+      try {
+        const res = await fetch('/api/sesi', { headers: { Authorization: `Bearer ${token}` } });
+        if (res.status === 401) {
+          logoutUser();
+          return;
+        }
+        if (!res.ok) return;
+        const json = await bacaJsonAman(res);
+        const list = document.getElementById('historyList');
+        if (!json.data || json.data.length === 0) {
+          list.innerHTML = `<div style="font-size:0.8rem; color:var(--text-secondary);">${t.historyEmpty}</div>`;
+          return;
+        }
+        list.innerHTML = json.data.map((s) => `
+          <div class="history-item ${s.id === sesiAktifId ? 'active' : ''}" data-id="${escapeHTML(s.id)}" data-wilayah="${escapeHTML(s.wilayah || '')}" onclick="bukaSesi(this.dataset.id, this.dataset.wilayah)">
+            <span>${escapeHTML(s.judul)}</span>
+            <button type="button" class="btn-del-sesi" title="Hapus" data-id="${escapeHTML(s.id)}" onclick="hapusSesi(event, this.dataset.id)">×</button>
+          </div>
+        `).join('');
+      } catch {}
+    }
+
+    async function bukaSesi(id, wilayahSesi) {
+      const t = KAMUS_UI[bahasaUI];
+      const token = getUserToken();
+      const res = await fetch(`/api/sesi/${id}`, { headers: { Authorization: `Bearer ${token}` } });
+      if (res.status === 401) {
+        logoutUser();
+        return;
+      }
+      const json = await bacaJsonAman(res);
+      if (!res.ok) return;
+
+      sesiAktifId = id;
+      riwayatChat = [];
+      chatContainer.innerHTML = '';
+      if (wilayahSesi) {
+        selectWilayah.value = wilayahSesi;
+        document.getElementById('infoAktif').textContent = `${t.wilayahPrefix}: ${wilayahSesi}`;
+      }
+
+      json.data.forEach((m) => {
+        let refKamus = [];
+        let refPustaka = [];
+        if (m.referensi_json) {
+          try {
+            const parsed = JSON.parse(m.referensi_json);
+            refKamus = parsed.kamus || [];
+            refPustaka = parsed.pustaka || [];
+          } catch {}
+        }
+        tambahBubble(m.peran, m.teks, refKamus, refPustaka);
+        riwayatChat.push({ peran: m.peran, teks: m.teks });
+      });
+
+      toggleSidebar(false);
+      muatHistoriSesi();
+    }
+
+    async function hapusSesi(e, id) {
+      e.stopPropagation();
+      const token = getUserToken();
+      await fetch(`/api/sesi/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+      if (sesiAktifId === id) resetChat();
+      muatHistoriSesi();
+    }
+
+    async function toggleRekamSuara() {
+      const t = KAMUS_UI[bahasaUI];
+      const btnMic = document.getElementById('btnMic');
+      if (!sedangMerekam) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          potonganAudio = [];
+          mediaRecorder = new MediaRecorder(stream);
+
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data.size > 0) potonganAudio.push(e.data);
+          };
+
+          mediaRecorder.onstop = async () => {
+            stream.getTracks().forEach((tr) => tr.stop());
+            const mimeType = mediaRecorder.mimeType || 'audio/webm';
+            const blob = new Blob(potonganAudio, { type: mimeType });
+
+            const reader = new FileReader();
+            reader.onloadend = async () => {
+              const base64 = reader.result.split(',')[1];
+              inputPesan.placeholder = t.micProcessing;
+              const headers = { 'Content-Type': 'application/json' };
+              const token = getUserToken();
+              if (token) headers.Authorization = `Bearer ${token}`;
+
+              try {
+                const res = await fetch('/api/transcribe', {
+                  method: 'POST',
+                  headers,
+                  body: JSON.stringify({ audioBase64: base64, mimeType })
+                });
+                const json = await bacaJsonAman(res);
+                if (json.teks) {
+                  inputPesan.value = (inputPesan.value ? inputPesan.value + ' ' : '') + json.teks;
+                  sesuaikanTinggiInput();
+                  inputPesan.focus();
+                } else if (json.error) {
+                  alert(json.error);
+                }
+              } catch {
+                alert(bahasaUI === 'en' ? 'Failed to transcribe audio.' : 'Gagal memproses transkripsi suara.');
+              } finally {
+                inputPesan.placeholder = t.inputPlaceholder;
+              }
+            };
+            reader.readAsDataURL(blob);
+          };
+
+          mediaRecorder.start();
+          sedangMerekam = true;
+          btnMic.classList.add('recording');
+          inputPesan.placeholder = t.micRecording;
+        } catch {
+          alert(bahasaUI === 'en' ? 'Microphone access denied or unavailable.' : 'Izin mikrofon ditolak atau perangkat tidak memiliki mikrofon.');
+        }
+      } else {
+        mediaRecorder.stop();
+        sedangMerekam = false;
+        btnMic.classList.remove('recording');
+      }
+    }
+
+    function bukaModalUsulan(kataAwal = '') {
+      document.getElementById('usulWilayah').value = selectWilayah.value;
+      const user = getUserData();
+      if (user) document.getElementById('usulNama').value = user.nama;
+      if (kataAwal) document.getElementById('usulIndo').value = kataAwal;
+      document.getElementById('modalUsulan').style.display = 'flex';
+    }
+
+    function tutupModalUsulan() {
+      document.getElementById('modalUsulan').style.display = 'none';
+      document.getElementById('formUsulan').reset();
+    }
+
+    document.getElementById('formUsulan').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        wilayah: document.getElementById('usulWilayah').value,
+        indonesia: document.getElementById('usulIndo').value,
+        nias_usulan: document.getElementById('usulNias').value,
+        pelafalan: document.getElementById('usulPelafalan').value,
+        contoh: document.getElementById('usulContoh').value,
+        nama_pengusul: document.getElementById('usulNama').value
+      };
+      try {
+        const res = await fetch('/api/usulan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const json = await bacaJsonAman(res);
+        alert(json.pesan || json.error || 'Usulan terkirim!');
+        if (res.ok) tutupModalUsulan();
+      } catch {
+        alert(bahasaUI === 'en' ? 'Failed to submit suggestion.' : 'Gagal mengirim usulan ke server.');
+      }
+    });
+
+    function sisipkanHuruf(karakter) {
+      const start = inputPesan.selectionStart;
+      const end = inputPesan.selectionEnd;
+      inputPesan.value = inputPesan.value.substring(0, start) + karakter + inputPesan.value.substring(end);
+      sesuaikanTinggiInput();
+      inputPesan.focus();
+      inputPesan.selectionStart = inputPesan.selectionEnd = start + karakter.length;
+    }
+
+    function pakaiContoh(index) {
+      const t = KAMUS_UI[bahasaUI];
+      inputPesan.value = t.starterQueries[index];
+      kirimPesan();
+    }
+
+    function resetChat() {
+      sesiAktifId = '';
+      riwayatChat = [];
+      chatContainer.innerHTML = '';
+      chatContainer.appendChild(welcomeScreen);
+      welcomeScreen.style.display = 'block';
+      toggleSidebar(false);
+      muatHistoriSesi();
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>'"]/g, (tag) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[tag]));
+    }
+
+    function formatTeksAI(teks) {
+      let aman = escapeHTML(teks);
+      aman = aman.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      aman = aman.replace(/\n/g, '<br>');
+      return aman;
+    }
+
+    function tambahBubble(peran, teks, refKamus = [], refPustaka = [], pertanyaanAsli = '', metaInfo = null) {
+      if (welcomeScreen) welcomeScreen.style.display = 'none';
+      const t = KAMUS_UI[bahasaUI];
+
+      const div = document.createElement('div');
+      div.className = `msg ${peran}`;
+
+      if (peran === 'user') {
+        div.innerHTML = escapeHTML(teks);
+      } else {
+        let sitasiHTML = '';
+        if (refKamus.length > 0 || refPustaka.length > 0) {
+          const tagKamus = refKamus
+            .map((k) => `<span class="citation-tag">[${escapeHTML(k.wilayah)}] ${escapeHTML(k.nias)}</span>`)
+            .join('');
+          const tagPustaka = refPustaka
+            .map((p) =>
+              p.sumber_url
+                ? `<a class="citation-tag" href="${escapeHTML(p.sumber_url)}" target="_blank" rel="noopener noreferrer">🔗 ${escapeHTML(p.topik)}</a>`
+                : `<span class="citation-tag">Pustaka: ${escapeHTML(p.topik)}</span>`
+            )
+            .join('');
+          sitasiHTML = `<div class="citation-box"><strong>${t.refTitle}</strong><br>${tagKamus}${tagPustaka}</div>`;
+        }
+
+        const labelMesin = metaInfo && metaInfo.provider_aktif
+          ? ` (${escapeHTML(metaInfo.provider_aktif)})`
+          : '';
+
+        let badgeAuditHTML = '';
+        if (metaInfo && typeof metaInfo.akurasi === 'number') {
+          const skor = metaInfo.akurasi;
+          const kelasBadge = skor >= 85 ? 'audit-badge' : 'audit-badge sedang';
+          const infoSumber = metaInfo.sumber_kolaborasi
+            ? ` • ${metaInfo.sumber_kolaborasi.kamusLokal || 0} ${t.badgeKamus} + ${metaInfo.sumber_kolaborasi.korpusEksternal || 0} ${t.badgeKorpus}`
+            : '';
+          badgeAuditHTML = `<span class="${kelasBadge}">✓ ${t.badgeVerified} ${skor}%${infoSumber}</span>`;
+        }
+
+        div.innerHTML = `
+          <div class="ai-header">
+            <span>Li Ono Niha${labelMesin} • ${escapeHTML(selectWilayah.value)}</span>
+            ${badgeAuditHTML}
+          </div>
+          <div class="ai-body">
+            ${formatTeksAI(teks)}
+            ${sitasiHTML}
+            <div>
+              <button type="button" class="btn-suara-nias" onclick="putarSuaraNias(this)">${t.btnSuaraPlay}</button>
+              <button type="button" class="btn-koreksi-inline" data-pertanyaan="${escapeHTML(pertanyaanAsli)}" onclick="bukaModalUsulan(this.dataset.pertanyaan)">
+                ${t.btnKoreksi}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      chatContainer.appendChild(div);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    async function kirimPesan() {
+      const pesan = inputPesan.value.trim();
+      if (!pesan) return;
+
+      const t = KAMUS_UI[bahasaUI];
+      const token = getUserToken();
+
+      inputPesan.value = '';
+      sesuaikanTinggiInput();
+      btnKirim.disabled = true;
+      tambahBubble('user', pesan);
+
+      const loadingDiv = document.createElement('div');
+      loadingDiv.className = 'msg ai';
+      loadingDiv.innerHTML = `<div class="ai-header"><span>Li Ono Niha</span></div><div class="ai-body">${t.loadingText} ${escapeHTML(selectWilayah.value)}...</div>`;
+      chatContainer.appendChild(loadingDiv);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers.Authorization = `Bearer ${token}`;
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            pesan,
+            wilayah: selectWilayah.value,
+            mode: selectMode.value,
+            provider: selectProvider.value,
+            bahasa_ui: bahasaUI,
+            sesi_id: sesiAktifId,
+            riwayat: riwayatChat
+          })
+        });
+
+        const data = await bacaJsonAman(res);
+        chatContainer.removeChild(loadingDiv);
+
+        if (res.status === 401 && token) {
+          logoutUser();
+          alert(bahasaUI === 'en' ? 'Your session has expired. Please sign in again.' : 'Sesi masuk Anda berakhir. Silakan masuk kembali.');
+          return;
+        }
+
+        if (data.error) {
+          tambahBubble('ai', `Terjadi kendala: ${data.error}`);
+        } else {
+          if (data.sesi_id) sesiAktifId = data.sesi_id;
+          tambahBubble('ai', data.balasan, data.referensi_kamus, data.referensi_pustaka, pesan, {
+            provider_aktif: data.provider_aktif,
+            akurasi: data.akurasi,
+            sumber_kolaborasi: data.sumber_kolaborasi
+          });
+          riwayatChat.push({ peran: 'user', teks: pesan });
+          riwayatChat.push({ peran: 'ai', teks: data.balasan });
+          if (token) muatHistoriSesi();
+        }
+      } catch {
+        chatContainer.removeChild(loadingDiv);
+        tambahBubble('ai', bahasaUI === 'en' ? 'Failed to connect to Li Ono Niha server.' : 'Gagal terhubung ke server Li Ono Niha.');
+      } finally {
+        btnKirim.disabled = false;
+        inputPesan.focus();
+      }
+    }
+
+    inputPesan.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        kirimPesan();
+      }
+    });
+
+    let tombolSuaraAktif = null;
+
+    function bersihkanTeksNiasUntukSuara(teks) {
+      return teks
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/\[[^\]]*\]/g, '')
+        .replace(/[*#_`~]/g, '')
+        .replace(/ö/g, 'e')
+        .replace(/Ö/g, 'E')
+        .replace(/ŵ/g, 'w')
+        .replace(/Ŵ/g, 'W')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function putarSuaraNias(btn) {
+      const t = KAMUS_UI[bahasaUI];
+      if (!('speechSynthesis' in window)) {
+        alert(bahasaUI === 'en' ? 'This browser does not support speech synthesis.' : 'Browser ini belum mendukung fitur suara.');
+        return;
+      }
+
+      if (window.speechSynthesis.speaking && tombolSuaraAktif === btn) {
+        window.speechSynthesis.cancel();
+        btn.textContent = t.btnSuaraPlay;
+        tombolSuaraAktif = null;
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      if (tombolSuaraAktif) {
+        tombolSuaraAktif.textContent = t.btnSuaraPlay;
+      }
+
+      const wadahPesan = btn.closest('.ai-body') || btn.parentElement;
+      const klonWadah = wadahPesan.cloneNode(true);
+      klonWadah.querySelectorAll('.citation-box, button').forEach((el) => el.remove());
+      klonWadah.querySelectorAll('br').forEach((br) => br.replaceWith(' '));
+      const teksBersih = bersihkanTeksNiasUntukSuara(klonWadah.textContent || '');
+
+      if (!teksBersih) return;
+
+      const ucapan = new SpeechSynthesisUtterance(teksBersih);
+      ucapan.lang = 'id-ID';
+      ucapan.rate = 0.9;
+
+      ucapan.onstart = () => {
+        tombolSuaraAktif = btn;
+        btn.textContent = t.btnSuaraStop;
+      };
+
+      ucapan.onend = ucapan.onerror = () => {
+        btn.textContent = KAMUS_UI[bahasaUI].btnSuaraPlay;
+        if (tombolSuaraAktif === btn) tombolSuaraAktif = null;
+      };
+
+      window.speechSynthesis.speak(ucapan);
+    }
+
+    terapkanWilayahUser(getUserData());
+    setBahasaUI(bahasaUI);
+  </script>
+</body>
+</html>

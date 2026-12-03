@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Kurator & Moderasi — Li Ono Niha</title>
+  <style>
+    :root {
+      --bg-aito-dark: #110f0f;
+      --bg-aito-card: #1c1818;
+      --bg-aito-input: #272121;
+      --border-nias: #3d3331;
+      --oyo-red: #c81e1e;
+      --auso-gold: #eab308;
+      --text-primary: #faf6f0;
+      --text-secondary: #b8aea6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg-aito-dark); color: var(--text-primary); }
+
+    .nias-ornament-bar {
+      height: 6px;
+      width: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--oyo-red) 0px,
+        var(--oyo-red) 24px,
+        var(--auso-gold) 24px,
+        var(--auso-gold) 48px,
+        #110f0f 48px,
+        #110f0f 60px
+      );
+    }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 26px 20px; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .header h2 { color: var(--auso-gold); }
+    .btn-back {
+      text-decoration: none; background: var(--bg-aito-card); color: var(--text-primary);
+      border: 1px solid var(--border-nias); padding: 9px 16px; border-radius: 8px; font-size: 0.9rem;
+    }
+    .btn-back:hover { border-color: var(--auso-gold); color: var(--auso-gold); }
+
+    .card {
+      background: var(--bg-aito-card);
+      border: 1px solid var(--border-nias);
+      border-top: 3px solid var(--oyo-red);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 0.82rem; color: var(--text-secondary); font-weight: 600; }
+    input, select {
+      background: var(--bg-aito-input); border: 1px solid var(--border-nias); color: var(--text-primary);
+      padding: 10px 12px; border-radius: 8px; outline: none; font-size: 0.92rem;
+    }
+    input:focus, select:focus { border-color: var(--auso-gold); }
+    .char-bar { display: flex; gap: 6px; margin-top: 4px; }
+    .char-btn {
+      background: var(--bg-aito-dark); border: 1px solid var(--border-nias); color: var(--auso-gold);
+      padding: 2px 10px; border-radius: 5px; cursor: pointer; font-weight: 700;
+    }
+    .btn-save {
+      background: linear-gradient(135deg, var(--auso-gold), #d97706);
+      color: #110f0f; border: none; padding: 11px 22px;
+      border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 16px;
+    }
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .filter-pill {
+      background: var(--bg-aito-input); border: 1px solid var(--border-nias); color: var(--text-primary);
+      padding: 6px 14px; border-radius: 999px; cursor: pointer; font-size: 0.82rem;
+    }
+    .filter-pill.active { background: var(--oyo-red); border-color: var(--auso-gold); font-weight: 600; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
+    th, td { padding: 11px; text-align: left; border-bottom: 1px solid var(--border-nias); }
+    th { color: var(--auso-gold); font-weight: 600; }
+    .badge-wilayah {
+      background: rgba(234, 179, 8, 0.14); border: 1px solid rgba(234, 179, 8, 0.35);
+      color: var(--auso-gold); padding: 2px 8px; border-radius: 6px; font-size: 0.78rem;
+    }
+    .btn-sm { padding: 5px 10px; border-radius: 6px; border: none; cursor: pointer; font-size: 0.8rem; margin-right: 4px; font-weight: 600; }
+    .btn-edit { background: var(--auso-gold); color: #110f0f; }
+    .btn-approve { background: #10b981; color: #052e16; }
+    .btn-del { background: var(--oyo-red); color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="nias-ornament-bar"></div>
+  <div class="container">
+    <div class="header">
+      <h2>Kurasi Dataset 4 Wilayah & Moderasi Publik</h2>
+      <a href="/" class="btn-back">Kembali ke Portal AI</a>
+    </div>
+
+    <!-- Antrean Moderasi Usulan Masyarakat -->
+    <div class="card" id="cardUsulan">
+      <h3 style="margin-bottom: 10px; color: var(--auso-gold);">Antrean Usulan Masyarakat (<span id="jumlahUsulan">0</span> Menunggu)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Wilayah</th>
+            <th>Indonesia</th>
+            <th>Usulan Bahasa Nias</th>
+            <th>Pengusul</th>
+            <th>Aksi Kurator</th>
+          </tr>
+        </thead>
+        <tbody id="tabelUsulanBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Form Tambah / Edit Kamus -->
+    <div class="card">
+      <h3 id="formTitle" style="margin-bottom: 14px;">Tambah Kosakata Terverifikasi</h3>
+      <form id="formKamus">
+        <input type="hidden" id="editId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Bahasa Indonesia *</label>
+            <input type="text" id="indonesia" required placeholder="Contoh: Selamat datang" />
+          </div>
+          <div class="form-group">
+            <label>Bahasa Nias *</label>
+            <input type="text" id="nias" required placeholder="Contoh: Ya'ahowu ba wa'atohare" />
+            <div class="char-bar">
+              <button type="button" class="char-btn" onclick="tambahHuruf('ö')">ö</button>
+              <button type="button" class="char-btn" onclick="tambahHuruf('Ö')">Ö</button>
+              <button type="button" class="char-btn" onclick="tambahHuruf('ŵ')">ŵ</button>
+              <button type="button" class="char-btn" onclick="tambahHuruf('Ŵ')">Ŵ</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Wilayah / Dialek Kabupaten</label>
+            <select id="wilayah">
+              <option value="Umum">Umum (Semua Wilayah)</option>
+              <option value="Nias Induk">Nias Induk</option>
+              <option value="Nias Selatan">Nias Selatan</option>
+              <option value="Nias Utara">Nias Utara</option>
+              <option value="Nias Barat">Nias Barat</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Kelas Kata / Kategori</label>
+            <select id="kelas_kata">
+              <option value="Umum">Umum</option>
+              <option value="Kata Benda">Kata Benda</option>
+              <option value="Kata Kerja">Kata Kerja</option>
+              <option value="Kata Sifat">Kata Sifat</option>
+              <option value="Ungkapan">Ungkapan / Sapaan</option>
+              <option value="Budaya">Istilah Adat & Budaya</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Cara Pelafalan</label>
+            <input type="text" id="pelafalan" placeholder="Contoh: Ya-a-ho-wu" />
+          </div>
+          <div class="form-group">
+            <label>Contoh Kalimat</label>
+            <input type="text" id="contoh" placeholder="Contoh penggunaan dalam kalimat" />
+          </div>
+          <div class="form-group" style="grid-column: span 2;">
+            <label>Sumber Rujukan / Penutur Asli *</label>
+            <input type="text" id="sumber" value="Kamus Bahasa Nias - Verifikasi Penutur Asli" required />
+          </div>
+        </div>
+        <button type="submit" class="btn-save" id="btnSimpan">Simpan ke Database AI</button>
+      </form>
+    </div>
+
+    <!-- Tabel Kamus Aktif -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3>Database Kamus Terverifikasi (<span id="totalData">0</span>)</h3>
+        <input type="text" id="cariInput" placeholder="Cari kosakata..." onkeyup="renderTabel()" style="width:240px;" />
+      </div>
+      <div class="filter-bar" id="filterWilayahBar">
+        <button class="filter-pill active" onclick="setFilterWilayah('Semua', this)">Semua</button>
+        <button class="filter-pill" onclick="setFilterWilayah('Umum', this)">Umum</button>
+        <button class="filter-pill" onclick="setFilterWilayah('Nias Induk', this)">Nias Induk</button>
+        <button class="filter-pill" onclick="setFilterWilayah('Nias Selatan', this)">Nias Selatan</button>
+        <button class="filter-pill" onclick="setFilterWilayah('Nias Utara', this)">Nias Utara</button>
+        <button class="filter-pill" onclick="setFilterWilayah('Nias Barat', this)">Nias Barat</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Indonesia</th>
+            <th>Bahasa Nias</th>
+            <th>Wilayah</th>
+            <th>Sumber</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tabelBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let semuaData = [];
+    let filterWilayahAktif = 'Semua';
+
+    function tambahHuruf(huruf) {
+      const input = document.getElementById('nias');
+      input.value += huruf;
+      input.focus();
+    }
+
+    function setFilterWilayah(wilayah, btn) {
+      filterWilayahAktif = wilayah;
+      document.querySelectorAll('.filter-pill').forEach((el) => el.classList.remove('active'));
+      btn.classList.add('active');
+      renderTabel();
+    }
+
+    async function muatData() {
+      const res = await fetch('/api/kamus');
+      const json = await res.json();
+      semuaData = json.data;
+      document.getElementById('totalData').textContent = json.total;
+      renderTabel();
+    }
+
+    async function muatUsulan() {
+      const res = await fetch('/api/usulan');
+      const json = await res.json();
+      const menunggu = json.data.filter((u) => u.status === 'menunggu');
+      document.getElementById('jumlahUsulan').textContent = menunggu.length;
+
+      const tbody = document.getElementById('tabelUsulanBody');
+      if (menunggu.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:#b8aea6;">Belum ada usulan baru dari masyarakat.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = menunggu.map((u) => `
+        <tr>
+          <td><span class="badge-wilayah">${u.wilayah}</span></td>
+          <td>${u.indonesia}</td>
+          <td><strong style="color:#eab308;">${u.nias_usulan}</strong></td>
+          <td>${u.nama_pengusul}</td>
+          <td>
+            <button class="btn-sm btn-approve" onclick="setujuiUsulan('${u.id}')">Setujui & Masukkan</button>
+            <button class="btn-sm btn-del" onclick="tolakUsulan('${u.id}')">Tolak</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function setujuiUsulan(id) {
+      await fetch(`/api/usulan/${id}/setujui`, { method: 'POST' });
+      muatUsulan();
+      muatData();
+    }
+
+    async function tolakUsulan(id) {
+      await fetch(`/api/usulan/${id}`, { method: 'DELETE' });
+      muatUsulan();
+    }
+
+    function renderTabel() {
+      const kataCari = document.getElementById('cariInput').value.toLowerCase();
+      const tbody = document.getElementById('tabelBody');
+      const tersaring = semuaData.filter((item) => {
+        const cocokWilayah = filterWilayahAktif === 'Semua' || item.wilayah === filterWilayahAktif;
+        const cocokTeks =
+          item.indonesia.toLowerCase().includes(kataCari) ||
+          item.nias.toLowerCase().includes(kataCari);
+        return cocokWilayah && cocokTeks;
+      });
+
+      tbody.innerHTML = tersaring.map((item) => `
+        <tr>
+          <td>${item.indonesia}</td>
+          <td><strong style="color:#eab308;">${item.nias}</strong></td>
+          <td><span class="badge-wilayah">${item.wilayah}</span></td>
+          <td style="font-size:0.8rem; color:#b8aea6;">${item.sumber}</td>
+          <td>
+            <button class="btn-sm btn-edit" onclick="siapkanEdit('${item.id}')">Edit</button>
+            <button class="btn-sm btn-del" onclick="hapusData('${item.id}')">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('formKamus').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editId').value;
+      const payload = {
+        indonesia: document.getElementById('indonesia').value,
+        nias: document.getElementById('nias').value,
+        wilayah: document.getElementById('wilayah').value,
+        kelas_kata: document.getElementById('kelas_kata').value,
+        pelafalan: document.getElementById('pelafalan').value,
+        contoh: document.getElementById('contoh').value,
+        sumber: document.getElementById('sumber').value
+      };
+
+      const url = id ? `/api/kamus/${id}` : '/api/kamus';
+      const method = id ? 'PUT' : 'POST';
+
+      await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      document.getElementById('formKamus').reset();
+      document.getElementById('editId').value = '';
+      document.getElementById('formTitle').textContent = 'Tambah Kosakata Terverifikasi';
+      document.getElementById('btnSimpan').textContent = 'Simpan ke Database AI';
+      muatData();
+    });
+
+    function siapkanEdit(id) {
+      const item = semuaData.find((d) => d.id === id);
+      if (!item) return;
+      document.getElementById('editId').value = item.id;
+      document.getElementById('indonesia').value = item.indonesia;
+      document.getElementById('nias').value = item.nias;
+      document.getElementById('wilayah').value = item.wilayah;
+      document.getElementById('kelas_kata').value = item.kelas_kata || 'Umum';
+      document.getElementById('pelafalan').value = item.pelafalan;
+      document.getElementById('contoh').value = item.contoh;
+      document.getElementById('sumber').value = item.sumber;
+      document.getElementById('formTitle').textContent = 'Edit Kosakata';
+      document.getElementById('btnSimpan').textContent = 'Perbarui Kosakata';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function hapusData(id) {
+      if (!confirm('Hapus kosakata ini dari database AI?')) return;
+      await fetch(`/api/kamus/${id}`, { method: 'DELETE' });
+      muatData();
+    }
+
+    muatUsulan();
+    muatData();
+  </script>
+</body>
+</html>

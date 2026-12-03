@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Kurator & Admin — Li Ono Niha</title>
+  <style>
+    :root {
+      --bg-aito-dark: #110f0f;
+      --bg-aito-panel: #181414;
+      --bg-aito-card: #221d1d;
+      --bg-aito-input: #2b2424;
+      --border-nias: #3d3331;
+      --oyo-red: #c81e1e;
+      --oyo-red-soft: rgba(200, 30, 30, 0.16);
+      --auso-gold: #eab308;
+      --auso-gold-soft: rgba(234, 179, 8, 0.14);
+      --green-ok: #22c55e;
+      --text-primary: #faf6f0;
+      --text-secondary: #b8aea6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: var(--bg-aito-dark);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    .nias-ornament-bar {
+      height: 6px;
+      width: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--oyo-red) 0px,
+        var(--oyo-red) 24px,
+        var(--auso-gold) 24px,
+        var(--auso-gold) 48px,
+        #110f0f 48px,
+        #110f0f 60px
+      );
+      border-bottom: 1px solid var(--border-nias);
+    }
+
+    /* Layar Login Admin */
+    .login-wrapper {
+      min-height: calc(100vh - 6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      background: var(--bg-aito-panel);
+      border: 1px solid var(--border-nias);
+      border-top: 4px solid var(--oyo-red);
+      border-radius: 14px;
+      padding: 28px;
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .login-card h2 { color: var(--auso-gold); font-size: 1.35rem; }
+    .login-card p { color: var(--text-secondary); font-size: 0.86rem; line-height: 1.5; }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg-aito-input);
+      border: 1px solid var(--border-nias);
+      color: var(--text-primary);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    textarea { resize: vertical; line-height: 1.5; }
+    input:focus, select:focus, textarea:focus { border-color: var(--auso-gold); }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--auso-gold), #d97706);
+      color: #110f0f;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .btn-gold:hover { opacity: 0.92; }
+    .btn-gold:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-outline {
+      background: var(--bg-aito-card);
+      border: 1px solid var(--border-nias);
+      color: var(--text-primary);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-outline:hover { border-color: var(--auso-gold); color: var(--auso-gold); }
+
+    .btn-danger {
+      background: var(--oyo-red-soft);
+      border: 1px solid rgba(200, 30, 30, 0.5);
+      color: #fca5a5;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .btn-danger:hover { background: var(--oyo-red); color: #fff; }
+
+    .btn-approve {
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .btn-approve:hover { background: #16a34a; color: #fff; }
+
+    .error-msg {
+      background: var(--oyo-red-soft);
+      color: #fca5a5;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      display: none;
+    }
+
+    /* Dashboard Utama */
+    .dashboard { display: none; max-width: 1180px; margin: 0 auto; padding: 20px; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-nias);
+      margin-bottom: 20px;
+    }
+    .topbar h1 { font-size: 1.35rem; color: var(--auso-gold); }
+    .topbar-sub { font-size: 0.82rem; color: var(--text-secondary); }
+    .topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .stat-card {
+      background: var(--bg-aito-panel);
+      border: 1px solid var(--border-nias);
+      border-left: 4px solid var(--auso-gold);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .stat-card.red { border-left-color: var(--oyo-red); }
+    .stat-label { font-size: 0.78rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.6px; }
+    .stat-value { font-size: 1.7rem; font-weight: 700; margin-top: 4px; color: var(--text-primary); }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-nias);
+      padding-bottom: 12px;
+    }
+    .tab-btn {
+      background: var(--bg-aito-card);
+      border: 1px solid var(--border-nias);
+      color: var(--text-secondary);
+      padding: 9px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
+    .tab-btn.active {
+      background: var(--oyo-red);
+      color: #fff;
+      border-color: var(--auso-gold);
+    }
+
+    .panel-box {
+      background: var(--bg-aito-panel);
+      border: 1px solid var(--border-nias);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .panel-box h3 { color: var(--auso-gold); font-size: 1.05rem; margin-bottom: 10px; }
+    .panel-desc { color: var(--text-secondary); font-size: 0.84rem; line-height: 1.5; margin-bottom: 12px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .import-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .import-row input[type="file"] {
+      flex: 1;
+      min-width: 240px;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+
+    .import-status {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      display: none;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+    .import-status.ok {
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #86efac;
+    }
+    .import-status.err {
+      background: var(--oyo-red-soft);
+      border: 1px solid rgba(200, 30, 30, 0.45);
+      color: #fca5a5;
+    }
+    .import-status.info {
+      background: var(--auso-gold-soft);
+      border: 1px solid rgba(234, 179, 8, 0.4);
+      color: var(--auso-gold);
+    }
+
+    .char-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+    .char-btn {
+      background: var(--bg-aito-card);
+      border: 1px solid var(--border-nias);
+      color: var(--auso-gold);
+      padding: 3px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .filter-row input { flex: 1; min-width: 220px; }
+    .filter-row select { width: auto; min-width: 180px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-nias);
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg-aito-card);
+      color: var(--auso-gold);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: var(--auso-gold-soft);
+      color: var(--auso-gold);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      white-space: nowrap;
+    }
+    .badge.menunggu { background: var(--oyo-red-soft); color: #fca5a5; border-color: rgba(200, 30, 30, 0.45); }
+    .badge.disetujui { background: rgba(34, 197, 94, 0.16); color: #86efac; border-color: rgba(34, 197, 94, 0.45); }
+
+    .link-rujukan {
+      display: inline-block;
+      margin-top: 4px;
+      color: var(--auso-gold);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .link-rujukan:hover { text-decoration: underline; }
+
+    .action-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="nias-ornament-bar"></div>
+
+  <!-- Halaman Login Kurator -->
+  <div class="login-wrapper" id="loginScreen">
+    <form class="login-card" id="formLoginAdmin">
+      <h2>Panel Kurator Li Ono Niha</h2>
+      <p>Masukkan kata sandi kurator untuk mengelola kamus terverifikasi, pustaka tata bahasa, menyetujui usulan dialek, dan memantau riset kosakata.</p>
+      <div class="error-msg" id="loginError"></div>
+      <input type="password" id="inputSandiAdmin" placeholder="Kata sandi kurator..." required />
+      <button type="submit" class="btn-gold">Masuk ke Dashboard</button>
+      <a href="/" class="btn-outline" style="justify-content:center;">Kembali ke Halaman Chat</a>
+    </form>
+  </div>
+
+  <!-- Dashboard Pengelola Data -->
+  <div class="dashboard" id="dashboardScreen">
+    <div class="topbar">
+      <div>
+        <h1>Dashboard Kurator & Data — Li Ono Niha</h1>
+        <div class="topbar-sub" id="statusDbInfo">Memuat status penyimpanan...</div>
+      </div>
+      <div class="topbar-actions">
+        <a href="/" class="btn-outline">Buka Halaman Chat</a>
+        <button type="button" class="btn-danger" onclick="logoutAdmin()">Keluar Admin</button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Kamus Terverifikasi</div>
+        <div class="stat-value" id="statKamus">0</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-label">Usulan Menunggu</div>
+        <div class="stat-value" id="statUsulan">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pengguna Terdaftar</div>
+        <div class="stat-value" id="statUsers">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Riwayat Tersimpan</div>
+        <div class="stat-value" id="statChat">0</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="btnTabKamus" onclick="gantiTab('kamus')">Kamus Terverifikasi</button>
+      <button type="button" class="tab-btn" id="btnTabPustaka" onclick="gantiTab('pustaka')">Pustaka Tata Bahasa</button>
+      <button type="button" class="tab-btn" id="btnTabUsulan" onclick="gantiTab('usulan')">Kurasi Usulan Masyarakat</button>
+      <button type="button" class="tab-btn" id="btnTabRiset" onclick="gantiTab('riset')">Kata Belum Ditemukan & Pengguna</button>
+    </div>
+
+    <!-- TAB 1: KAMUS -->
+    <div id="tabKamus">
+      <div class="panel-box">
+        <h3 id="judulFormKamus">Tambah Kosakata Baru ke Database AI</h3>
+        <div class="char-bar">
+          <span>Sisipkan huruf Nias ke kolom Bahasa Nias:</span>
+          <button type="button" class="char-btn" onclick="sisipHurufKamus('ö')">ö</button>
+          <button type="button" class="char-btn" onclick="sisipHurufKamus('Ö')">Ö</button>
+          <button type="button" class="char-btn" onclick="sisipHurufKamus('ŵ')">ŵ</button>
+          <button type="button" class="char-btn" onclick="sisipHurufKamus('Ŵ')">Ŵ</button>
+        </div>
+        <form id="formKamus">
+          <input type="hidden" id="editKamusId" />
+          <div class="form-grid">
+            <input type="text" id="kIndo" placeholder="Arti Bahasa Indonesia *" required />
+            <input type="text" id="kNias" placeholder="Kosakata Bahasa Nias *" required />
+            <select id="kWilayah">
+              <option value="Umum">Umum</option>
+              <option value="Nias Induk">Nias Induk</option>
+              <option value="Nias Selatan">Nias Selatan</option>
+              <option value="Nias Utara">Nias Utara</option>
+              <option value="Nias Barat">Nias Barat</option>
+            </select>
+            <input type="text" id="kKelas" placeholder="Kelas Kata (Kata Benda, Sapaan...)" />
+            <input type="text" id="kPelafalan" placeholder="Pelafalan (contoh: Sa-o-ha-gö-lö)" />
+            <input type="text" id="kContoh" placeholder="Contoh kalimat penggunaan" />
+            <input type="text" id="kSumber" placeholder="Sumber rujukan / penutur" />
+          </div>
+          <div class="action-group">
+            <button type="submit" class="btn-gold" id="btnSimpanKamus">Simpan ke Kamus</button>
+            <button type="button" class="btn-outline" id="btnBatalEdit" style="display:none;" onclick="batalEditKamus()">Batal Edit</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- IMPOR MASSAL KAMUS -->
+      <div class="panel-box">
+        <h3>Impor Massal Kosakata dari File CSV atau JSON</h3>
+        <p class="panel-desc">
+          Unggah ratusan kosakata hasil riset kamus atau jurnal sekaligus. Kolom wajib: <strong>indonesia</strong> dan <strong>nias</strong> (opsional: <em>wilayah, kelas_kata, pelafalan, contoh, sumber</em>). Baris yang sama persis otomatis dilewati agar tidak ganda.
+        </p>
+        <div class="import-row">
+          <input type="file" id="fileImporKamus" accept=".csv,.json" />
+          <button type="button" class="btn-gold" onclick="prosesImporKamus()">Unggah & Impor Kamus</button>
+          <button type="button" class="btn-outline" onclick="unduhTemplateKamus('csv')">Template CSV</button>
+          <button type="button" class="btn-outline" onclick="unduhTemplateKamus('json')">Template JSON</button>
+        </div>
+        <div class="import-status" id="statusImporKamus"></div>
+      </div>
+
+      <div class="panel-box">
+        <h3>Daftar Kosakata Aktif</h3>
+        <div class="filter-row">
+          <input type="text" id="cariKamus" placeholder="Cari kata Indonesia, Nias, atau contoh..." oninput="renderTabelKamus()" />
+          <select id="filterWilayahKamus" onchange="renderTabelKamus()">
+            <option value="SEMUA">Semua Wilayah</option>
+            <option value="Umum">Umum</option>
+            <option value="Nias Induk">Nias Induk</option>
+            <option value="Nias Selatan">Nias Selatan</option>
+            <option value="Nias Utara">Nias Utara</option>
+            <option value="Nias Barat">Nias Barat</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Wilayah</th>
+                <th>Bahasa Nias</th>
+                <th>Arti Indonesia</th>
+                <th>Pelafalan & Contoh</th>
+                <th>Sumber</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyKamus"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: PUSTAKA TATA BAHASA -->
+    <div id="tabPustaka" style="display:none;">
+      <!-- TAMBAH TAUTAN / LINK KAMUS, JURNAL, BUKU -->
+      <div class="panel-box">
+        <h3>Tambahkan Tautan (Link) Kamus, Jurnal, atau Buku Bahasa Nias</h3>
+        <p class="panel-desc">
+          Tempelkan alamat tautan (URL) kamus daring, jurnal linguistik, repositori Kemendikbud, atau buku Bahasa Nias. Server akan otomatis menarik isi teksnya sebagai rujukan bagi <strong>Gemini, Groq, GPT, dan Claude</strong>. Jika tautan berupa Google Drive atau halaman terkunci, isi juga kolom ringkasan di bawah.
+        </p>
+        <form id="formTambahLink">
+          <div class="form-grid">
+            <input type="text" id="linkJudul" placeholder="Judul Kamus / Jurnal / Buku *" required />
+            <input type="url" id="linkUrl" placeholder="Alamat Tautan / URL (https://...) *" required />
+            <select id="linkWilayah">
+              <option value="Umum">Umum (Seluruh Tanö Niha)</option>
+              <option value="Nias Induk">Nias Induk</option>
+              <option value="Nias Selatan">Nias Selatan</option>
+              <option value="Nias Utara">Nias Utara</option>
+              <option value="Nias Barat">Nias Barat</option>
+            </select>
+            <input type="text" id="linkPenerbit" placeholder="Penerbit / Penulis / Lembaga (opsional)" />
+          </div>
+          <div style="margin-bottom:12px;">
+            <textarea id="linkRingkasan" rows="3" placeholder="Ringkasan / poin penting materi dari tautan ini (opsional — wajib diisi jika tautan berupa file PDF/Drive yang tidak bisa ditarik otomatis)"></textarea>
+          </div>
+          <div class="action-group">
+            <button type="submit" class="btn-gold" id="btnSimpanLink">Simpan Tautan & Jadikan Acuan AI</button>
+          </div>
+        </form>
+        <div class="import-status" id="statusTambahLink"></div>
+      </div>
+
+      <div class="panel-box">
+        <h3 id="judulFormPustaka">Tambah Materi Pustaka & Tata Bahasa Nias</h3>
+        <div class="char-bar">
+          <span>Sisipkan huruf Nias ke kolom Topik / Penjelasan:</span>
+          <button type="button" class="char-btn" onclick="sisipHurufPustaka('ö')">ö</button>
+          <button type="button" class="char-btn" onclick="sisipHurufPustaka('Ö')">Ö</button>
+          <button type="button" class="char-btn" onclick="sisipHurufPustaka('ŵ')">ŵ</button>
+          <button type="button" class="char-btn" onclick="sisipHurufPustaka('Ŵ')">Ŵ</button>
+        </div>
+        <form id="formPustaka">
+          <input type="hidden" id="editPustakaId" />
+          <div class="form-grid">
+            <select id="pWilayah">
+              <option value="Umum">Umum (Seluruh Tanö Niha)</option>
+              <option value="Nias Induk">Nias Induk</option>
+              <option value="Nias Selatan">Nias Selatan</option>
+              <option value="Nias Utara">Nias Utara</option>
+              <option value="Nias Barat">Nias Barat</option>
+            </select>
+            <input type="text" id="pTopik" placeholder="Judul Topik Tata Bahasa / Dialek *" required />
+            <input type="text" id="pSumber" placeholder="Sumber Pustaka / Buku Rujukan" />
+            <input type="url" id="pSumberUrl" placeholder="Tautan URL Rujukan (opsional)" />
+          </div>
+          <div style="margin-bottom:12px;">
+            <textarea id="pIsi" rows="4" placeholder="Uraian kaidah tata bahasa, mutasi konsonan, ortografi, atau catatan budaya *" required></textarea>
+          </div>
+          <div class="action-group">
+            <button type="submit" class="btn-gold" id="btnSimpanPustaka">Simpan ke Pustaka</button>
+            <button type="button" class="btn-outline" id="btnBatalEditPustaka" style="display:none;" onclick="batalEditPustaka()">Batal Edit</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- IMPOR MASSAL PUSTAKA -->
+      <div class="panel-box">
+        <h3>Impor Massal Pustaka & Kaidah Bahasa (CSV / JSON)</h3>
+        <p class="panel-desc">
+          Unggah kumpulan catatan linguistik, mutasi konsonan, atau ringkasan jurnal dari file CSV/JSON. Kolom wajib: <strong>topik</strong> dan <strong>isi</strong> (opsional: <em>wilayah, sumber, sumber_url</em>).
+        </p>
+        <div class="import-row">
+          <input type="file" id="fileImporPustaka" accept=".csv,.json" />
+          <button type="button" class="btn-gold" onclick="prosesImporPustaka()">Unggah & Impor Pustaka</button>
+          <button type="button" class="btn-outline" onclick="unduhTemplatePustaka('csv')">Template CSV</button>
+          <button type="button" class="btn-outline" onclick="unduhTemplatePustaka('json')">Template JSON</button>
+        </div>
+        <div class="import-status" id="statusImporPustaka"></div>
+      </div>
+
+      <div class="panel-box">
+        <h3>Daftar Pustaka & Kaidah Tata Bahasa Aktif</h3>
+        <div class="filter-row">
+          <input type="text" id="cariPustaka" placeholder="Cari topik, penjelasan kaidah, atau sumber..." oninput="renderTabelPustaka()" />
+          <select id="filterWilayahPustaka" onchange="renderTabelPustaka()">
+            <option value="SEMUA">Semua Wilayah</option>
+            <option value="Umum">Umum</option>
+            <option value="Nias Induk">Nias Induk</option>
+            <option value="Nias Selatan">Nias Selatan</option>
+            <option value="Nias Utara">Nias Utara</option>
+            <option value="Nias Barat">Nias Barat</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Wilayah</th>
+                <th>Topik Tata Bahasa</th>
+                <th>Isi Penjelasan</th>
+                <th>Sumber Rujukan</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyPustaka"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: USULAN -->
+    <div id="tabUsulan" style="display:none;">
+      <div class="panel-box">
+        <h3>Antrean Usulan & Koreksi dari Pengguna</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Wilayah</th>
+                <th>Usulan Nias</th>
+                <th>Arti Indonesia</th>
+                <th>Pelafalan / Contoh</th>
+                <th>Pengusul</th>
+                <th>Aksi Kurasi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyUsulan"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: RISET & PENGGUNA -->
+    <div id="tabRiset" style="display:none;">
+      <div class="panel-box">
+        <h3>Pencarian Pengguna yang Belum Ada di Kamus</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kata / Kalimat Dicari</th>
+                <th>Wilayah</th>
+                <th>Jumlah Dicari</th>
+                <th>Tindakan Cepat</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyMissing"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <h3>Daftar Pengguna Terdaftar</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama</th>
+                <th>Email</th>
+                <th>Wilayah Asal</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyUsers"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_KEY = 'li_ono_niha_admin_pass';
+    let semuaDataKamus = [];
+    let semuaDataPustaka = [];
+    let targetInputPustaka = 'pIsi';
+
+    document.getElementById('pTopik').addEventListener('focus', () => { targetInputPustaka = 'pTopik'; });
+    document.getElementById('pIsi').addEventListener('focus', () => { targetInputPustaka = 'pIsi'; });
+
+    function getSandiAdmin() {
+      return sessionStorage.getItem(ADMIN_KEY) || '';
+    }
+
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>'"]/g, (tag) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[tag]));
+    }
+
+    // ==========================================
+    // PARSER CSV & JSON UNTUK IMPOR MASSAL
+    // ==========================================
+    function parseCSVTeks(teks) {
+      const bersih = teks.replace(/^\uFEFF/, '').trim();
+      if (!bersih) return [];
+
+      const barisPertama = bersih.split(/\r?\n/)[0];
+      const jumlahTitikKoma = (barisPertama.match(/;/g) || []).length;
+      const jumlahKoma = (barisPertama.match(/,/g) || []).length;
+      const pemisah = jumlahTitikKoma > jumlahKoma ? ';' : ',';
+
+      const rows = [];
+      let row = [];
+      let field = '';
+      let dalamKutip = false;
+
+      for (let i = 0; i < bersih.length; i++) {
+        const ch = bersih[i];
+        const next = bersih[i + 1];
+
+        if (dalamKutip) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            dalamKutip = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            dalamKutip = true;
+          } else if (ch === pemisah) {
+            row.push(field.trim());
+            field = '';
+          } else if (ch === '\r' && next === '\n') {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = '';
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += ch;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field.trim());
+        rows.push(row);
+      }
+
+      if (rows.length < 2) return [];
+      const headers = rows[0].map((h) => h.toLowerCase().replace(/\s+/g, '_'));
+
+      return rows.slice(1).map((r) => {
+        const obj = {};
+        headers.forEach((h, idx) => {
+          obj[h] = r[idx] !== undefined ? r[idx] : '';
+        });
+        return obj;
+      });
+    }
+
+    async function bacaFileImpor(file) {
+      const teks = await file.text();
+      if (file.name.toLowerCase().endsWith('.json')) {
+        const parsed = JSON.parse(teks.replace(/^\uFEFF/, ''));
+        if (Array.isArray(parsed)) return parsed;
+        if (parsed && Array.isArray(parsed.data)) return parsed.data;
+        throw new Error('Format JSON harus berupa daftar array [...]');
+      }
+      return parseCSVTeks(teks);
+    }
+
+    function tampilkanStatusImpor(elId, tipe, pesan) {
+      const box = document.getElementById(elId);
+      box.className = `import-status ${tipe}`;
+      box.textContent = pesan;
+      box.style.display = 'block';
+    }
+
+    function unduhFile(namaFile, isi, tipeMime) {
+      const blob = new Blob([isi], { type: tipeMime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = namaFile;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function unduhTemplateKamus(format) {
+      if (format === 'json') {
+        const contoh = [
+          {
+            indonesia: 'Air / Mata air',
+            nias: 'Idanö',
+            wilayah: 'Umum',
+            kelas_kata: 'Kata Benda',
+            pelafalan: 'I-da-nö',
+            contoh: 'Idanö si sökhi ba mbanua.',
+            sumber: 'Kamus Bahasa Nias - Balai Bahasa'
+          },
+          {
+            indonesia: 'Sahabat / Teman dekat',
+            nias: 'Aŵö',
+            wilayah: 'Nias Utara',
+            kelas_kata: 'Kata Benda',
+            pelafalan: 'A-wo',
+            contoh: "Ya'ia andre aŵögu.",
+            sumber: 'Kajian Dialek Nias Utara'
+          }
+        ];
+        unduhFile('template_kamus_nias.json', JSON.stringify(contoh, null, 2), 'application/json;charset=utf-8');
+      } else {
+        const csv =
+          '\uFEFFindonesia,nias,wilayah,kelas_kata,pelafalan,contoh,sumber\n' +
+          '"Air / Mata air","Idanö","Umum","Kata Benda","I-da-nö","Idanö si sökhi ba mbanua.","Kamus Bahasa Nias - Balai Bahasa"\n' +
+          '"Sahabat / Teman dekat","Aŵö","Nias Utara","Kata Benda","A-wo","Ya\'ia andre aŵögu.","Kajian Dialek Nias Utara"\n';
+        unduhFile('template_kamus_nias.csv', csv, 'text/csv;charset=utf-8');
+      }
+    }
+
+    function unduhTemplatePustaka(format) {
+      if (format === 'json') {
+        const contoh = [
+          {
+            wilayah: 'Umum',
+            topik: 'Kata Ganti Milik (Akhiran -gu, -u, -nia)',
+            isi: "Dalam Bahasa Nias, kepemilikan dinyatakan lewat akhiran pada kata benda: -gu (milikku, contoh: omogu = rumahku), -u (milikmu, contoh: omou), dan -nia (miliknya, contoh: omonia).",
+            sumber: 'Tata Bahasa Nias Deskriptif',
+            sumber_url: ''
+          }
+        ];
+        unduhFile('template_pustaka_nias.json', JSON.stringify(contoh, null, 2), 'application/json;charset=utf-8');
+      } else {
+        const csv =
+          '\uFEFFwilayah,topik,isi,sumber,sumber_url\n' +
+          '"Umum","Kata Ganti Milik (Akhiran -gu, -u, -nia)","Dalam Bahasa Nias, kepemilikan dinyatakan lewat akhiran pada kata benda: -gu (milikku, contoh: omogu = rumahku), -u (milikmu, contoh: omou), dan -nia (miliknya, contoh: omonia).","Tata Bahasa Nias Deskriptif",""\n';
+        unduhFile('template_pustaka_nias.csv', csv, 'text/csv;charset=utf-8');
+      }
+    }
+
+    async function prosesImporKamus() {
+      const input = document.getElementById('fileImporKamus');
+      if (!input.files || input.files.length === 0) {
+        tampilkanStatusImpor('statusImporKamus', 'err', 'Pilih file .csv atau .json terlebih dahulu.');
+        return;
+      }
+
+      try {
+        const items = await bacaFileImpor(input.files[0]);
+        if (items.length === 0) {
+          tampilkanStatusImpor('statusImporKamus', 'err', 'File kosong atau kolom header tidak terbaca.');
+          return;
+        }
+
+        const res = await fetch('/api/kamus/impor', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-password': getSandiAdmin()
+          },
+          body: JSON.stringify({ items })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          tampilkanStatusImpor('statusImporKamus', 'err', data.error || 'Gagal mengimpor file.');
+          return;
+        }
+
+        tampilkanStatusImpor(
+          'statusImporKamus',
+          'ok',
+          `Impor selesai: ${data.berhasil} kosakata baru berhasil masuk ke database AI (${data.dilewati} baris dilewati karena duplikat atau kosong).`
+        );
+        input.value = '';
+        await muatSemuaData();
+      } catch (err) {
+        tampilkanStatusImpor('statusImporKamus', 'err', `Gagal membaca file: ${err.message}`);
+      }
+    }
+
+    async function prosesImporPustaka() {
+      const input = document.getElementById('fileImporPustaka');
+      if (!input.files || input.files.length === 0) {
+        tampilkanStatusImpor('statusImporPustaka', 'err', 'Pilih file .csv atau .json terlebih dahulu.');
+        return;
+      }
+
+      try {
+        const items = await bacaFileImpor(input.files[0]);
+        if (items.length === 0) {
+          tampilkanStatusImpor('statusImporPustaka', 'err', 'File kosong atau kolom header tidak terbaca.');
+          return;
+        }
+
+        const res = await fetch('/api/pustaka/impor', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-password': getSandiAdmin()
+          },
+          body: JSON.stringify({ items })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          tampilkanStatusImpor('statusImporPustaka', 'err', data.error || 'Gagal mengimpor pustaka.');
+          return;
+        }
+
+        tampilkanStatusImpor(
+          'statusImporPustaka',
+          'ok',
+          `Impor selesai: ${data.berhasil} materi pustaka baru ditambahkan (${data.dilewati} baris dilewati).`
+        );
+        input.value = '';
+        await muatSemuaData();
+      } catch (err) {
+        tampilkanStatusImpor('statusImporPustaka', 'err', `Gagal membaca file: ${err.message}`);
+      }
+    }
+
+    // ==========================================
+    // TAMBAH TAUTAN / LINK KAMUS, JURNAL, BUKU
+    // ==========================================
+    document.getElementById('formTambahLink').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnSimpanLink');
+      btn.disabled = true;
+      tampilkanStatusImpor(
+        'statusTambahLink',
+        'info',
+        'Sedang membaca tautan dan mengindeks materi sebagai acuan Multi-AI (Gemini, Groq, GPT, Claude)...'
+      );
+
+      const payload = {
+        judul: document.getElementById('linkJudul').value.trim(),
+        url: document.getElementById('linkUrl').value.trim(),
+        wilayah: document.getElementById('linkWilayah').value,
+        penerbit: document.getElementById('linkPenerbit').value.trim(),
+        ringkasan: document.getElementById('linkRingkasan').value.trim()
+      };
+
+      try {
+        const res = await fetch('/api/pustaka/tambah-link', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-password': getSandiAdmin()
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const rawText = await res.text();
+        let data = {};
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          if (res.status === 404) {
+            const isiFallback = payload.ringkasan
+              ? `${payload.ringkasan}\n\nTautan Rujukan: ${payload.url}`
+              : `Sumber Rujukan Tautan: ${payload.url}`;
+
+            const resFallback = await fetch('/api/pustaka', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-admin-password': getSandiAdmin()
+              },
+              body: JSON.stringify({
+                wilayah: payload.wilayah,
+                topik: payload.judul,
+                isi: isiFallback,
+                sumber: payload.penerbit || payload.url,
+                sumber_url: payload.url
+              })
+            });
+
+            if (resFallback.ok) {
+              tampilkanStatusImpor(
+                'statusTambahLink',
+                'ok',
+                'Tautan berhasil disimpan ke Pustaka AI.'
+              );
+              document.getElementById('formTambahLink').reset();
+              await muatSemuaData();
+              return;
+            }
+          }
+          tampilkanStatusImpor(
+            'statusTambahLink',
+            'err',
+            `Endpoint /api/pustaka/tambah-link belum aktif di server (HTTP ${res.status}).`
+          );
+          return;
+        }
+
+        if (!res.ok) {
+          tampilkanStatusImpor('statusTambahLink', 'err', data.error || 'Gagal menyimpan tautan.');
+          return;
+        }
+
+        tampilkanStatusImpor(
+          'statusTambahLink',
+          'ok',
+          `${data.pesan} ${data.catatan ? '(' + data.catatan + ')' : ''}`
+        );
+        document.getElementById('formTambahLink').reset();
+        await muatSemuaData();
+      } catch (err) {
+        tampilkanStatusImpor('statusTambahLink', 'err', `Gagal terhubung ke server: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // ==========================================
+    // AUTENTIKASI & NAVIGASI DASHBOARD
+    // ==========================================
+    document.getElementById('formLoginAdmin').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const sandi = document.getElementById('inputSandiAdmin').value.trim();
+      const errBox = document.getElementById('loginError');
+      errBox.style.display = 'none';
+
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: sandi })
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        errBox.textContent = data.error || 'Kata sandi salah.';
+        errBox.style.display = 'block';
+        return;
+      }
+
+      sessionStorage.setItem(ADMIN_KEY, sandi);
+      tampilkanDashboard();
+    });
+
+    function logoutAdmin() {
+      sessionStorage.removeItem(ADMIN_KEY);
+      document.getElementById('dashboardScreen').style.display = 'none';
+      document.getElementById('loginScreen').style.display = 'flex';
+    }
+
+    async function tampilkanDashboard() {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('dashboardScreen').style.display = 'block';
+      await muatSemuaData();
+    }
+
+    function gantiTab(nama) {
+      document.getElementById('tabKamus').style.display = nama === 'kamus' ? 'block' : 'none';
+      document.getElementById('tabPustaka').style.display = nama === 'pustaka' ? 'block' : 'none';
+      document.getElementById('tabUsulan').style.display = nama === 'usulan' ? 'block' : 'none';
+      document.getElementById('tabRiset').style.display = nama === 'riset' ? 'block' : 'none';
+
+      document.getElementById('btnTabKamus').classList.toggle('active', nama === 'kamus');
+      document.getElementById('btnTabPustaka').classList.toggle('active', nama === 'pustaka');
+      document.getElementById('btnTabUsulan').classList.toggle('active', nama === 'usulan');
+      document.getElementById('btnTabRiset').classList.toggle('active', nama === 'riset');
+    }
+
+    async function muatSemuaData() {
+      const headers = { 'x-admin-password': getSandiAdmin() };
+
+      const [resStat, resKamus, resPustaka, resUsulan] = await Promise.all([
+        fetch('/api/admin/statistik', { headers }),
+        fetch('/api/kamus'),
+        fetch('/api/pustaka'),
+        fetch('/api/usulan', { headers })
+      ]);
+
+      if (resStat.status === 401) {
+        logoutAdmin();
+        return;
+      }
+
+      const stat = await resStat.json();
+      const kamus = await resKamus.json();
+      const pustaka = await resPustaka.json();
+      const usulan = await resUsulan.json();
+
+      document.getElementById('statusDbInfo').textContent = `Penyimpanan aktif: ${kamus.database}`;
+      document.getElementById('statKamus').textContent = stat.total_kamus || 0;
+      document.getElementById('statUsulan').textContent = stat.usulan_menunggu || 0;
+      document.getElementById('statUsers').textContent = stat.total_users || 0;
+      document.getElementById('statChat').textContent = stat.total_chat || 0;
+
+      semuaDataKamus = kamus.data || [];
+      semuaDataPustaka = pustaka.data || [];
+      renderTabelKamus();
+      renderTabelPustaka();
+      renderTabelUsulan(usulan.data || []);
+      renderTabelRiset(stat.kata_belum_ditemukan || [], stat.daftar_users || []);
+    }
+
+    // ==========================================
+    // KELOLA KAMUS TERVERIFIKASI
+    // ==========================================
+    function renderTabelKamus() {
+      const kataCari = document.getElementById('cariKamus').value.toLowerCase();
+      const filterWil = document.getElementById('filterWilayahKamus').value;
+
+      const tersaring = semuaDataKamus.filter((item) => {
+        const cocokWil = filterWil === 'SEMUA' || item.wilayah === filterWil;
+        const cocokTeks =
+          item.indonesia.toLowerCase().includes(kataCari) ||
+          item.nias.toLowerCase().includes(kataCari) ||
+          (item.contoh && item.contoh.toLowerCase().includes(kataCari));
+        return cocokWil && cocokTeks;
+      });
+
+      const tbody = document.getElementById('tbodyKamus');
+      if (tersaring.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--text-secondary);">Tidak ada data kosakata yang cocok.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = tersaring.map((k) => `
+        <tr>
+          <td><span class="badge">${escapeHTML(k.wilayah)}</span></td>
+          <td><strong>${escapeHTML(k.nias)}</strong><br><small style="color:var(--text-secondary);">${escapeHTML(k.kelas_kata || '')}</small></td>
+          <td>${escapeHTML(k.indonesia)}</td>
+          <td><small>Lafal: ${escapeHTML(k.pelafalan || '-')}<br>Contoh: ${escapeHTML(k.contoh || '-')}</small></td>
+          <td><small>${escapeHTML(k.sumber || '-')}</small></td>
+          <td>
+            <div class="action-group">
+              <button type="button" class="btn-outline" style="padding:5px 9px; font-size:0.78rem;" onclick="mulaiEditKamus('${escapeHTML(k.id)}')">Edit</button>
+              <button type="button" class="btn-danger" onclick="hapusKamus('${escapeHTML(k.id)}')">Hapus</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function sisipHurufKamus(huruf) {
+      const input = document.getElementById('kNias');
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      input.value = input.value.substring(0, start) + huruf + input.value.substring(end);
+      input.focus();
+      input.selectionStart = input.selectionEnd = start + huruf.length;
+    }
+
+    function mulaiEditKamus(id) {
+      const item = semuaDataKamus.find((k) => k.id === id);
+      if (!item) return;
+      document.getElementById('editKamusId').value = item.id;
+      document.getElementById('kIndo').value = item.indonesia;
+      document.getElementById('kNias').value = item.nias;
+      document.getElementById('kWilayah').value = item.wilayah;
+      document.getElementById('kKelas').value = item.kelas_kata || '';
+      document.getElementById('kPelafalan').value = item.pelafalan || '';
+      document.getElementById('kContoh').value = item.contoh || '';
+      document.getElementById('kSumber').value = item.sumber || '';
+
+      document.getElementById('judulFormKamus').textContent = `Edit Kosakata: ${item.nias}`;
+      document.getElementById('btnSimpanKamus').textContent = 'Simpan Perubahan';
+      document.getElementById('btnBatalEdit').style.display = 'inline-flex';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function batalEditKamus() {
+      document.getElementById('editKamusId').value = '';
+      document.getElementById('formKamus').reset();
+      document.getElementById('judulFormKamus').textContent = 'Tambah Kosakata Baru ke Database AI';
+      document.getElementById('btnSimpanKamus').textContent = 'Simpan ke Kamus';
+      document.getElementById('btnBatalEdit').style.display = 'none';
+    }
+
+    document.getElementById('formKamus').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const idEdit = document.getElementById('editKamusId').value;
+      const payload = {
+        indonesia: document.getElementById('kIndo').value,
+        nias: document.getElementById('kNias').value,
+        wilayah: document.getElementById('kWilayah').value,
+        kelas_kata: document.getElementById('kKelas').value || 'Umum',
+        pelafalan: document.getElementById('kPelafalan').value || '-',
+        contoh: document.getElementById('kContoh').value || '',
+        sumber: document.getElementById('kSumber').value || 'Kurator Bahasa Nias'
+      };
+
+      const url = idEdit ? `/api/kamus/${idEdit}` : '/api/kamus';
+      const method = idEdit ? 'PUT' : 'POST';
+
+      const res = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-password': getSandiAdmin()
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        batalEditKamus();
+        await muatSemuaData();
+      } else {
+        const err = await res.json();
+        alert(err.error || 'Gagal menyimpan kosakata.');
+      }
+    });
+
+    async function hapusKamus(id) {
+      if (!confirm('Hapus kosakata ini dari database AI?')) return;
+      await fetch(`/api/kamus/${id}`, {
+        method: 'DELETE',
+        headers: { 'x-admin-password': getSandiAdmin() }
+      });
+      await muatSemuaData();
+    }
+
+    // ==========================================
+    // KELOLA PUSTAKA TATA BAHASA
+    // ==========================================
+    function sisipHurufPustaka(huruf) {
+      const input = document.getElementById(targetInputPustaka) || document.getElementById('pIsi');
+      const start = input.selectionStart || 0;
+      const end = input.selectionEnd || 0;
+      input.value = input.value.substring(0, start) + huruf + input.value.substring(end);
+      input.focus();
+      input.selectionStart = input.selectionEnd = start + huruf.length;
+    }
+
+    function renderTabelPustaka() {
+      const kataCari = document.getElementById('cariPustaka').value.toLowerCase();
+      const filterWil = document.getElementById('filterWilayahPustaka').value;
+
+      const tersaring = semuaDataPustaka.filter((item) => {
+        const cocokWil = filterWil === 'SEMUA' || item.wilayah === filterWil;
+        const cocokTeks =
+          item.topik.toLowerCase().includes(kataCari) ||
+          item.isi.toLowerCase().includes(kataCari) ||
+          (item.sumber && item.sumber.toLowerCase().includes(kataCari));
+        return cocokWil && cocokTeks;
+      });
+
+      const tbody = document.getElementById('tbodyPustaka');
+      if (tersaring.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-secondary);">Tidak ada materi pustaka yang cocok.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = tersaring.map((p) => `
+        <tr>
+          <td><span class="badge">${escapeHTML(p.wilayah)}</span></td>
+          <td><strong>${escapeHTML(p.topik)}</strong></td>
+          <td style="line-height:1.5;">${escapeHTML(p.isi)}</td>
+          <td>
+            <small>${escapeHTML(p.sumber || '-')}</small>
+            ${p.sumber_url ? `<br><a class="link-rujukan" href="${escapeHTML(p.sumber_url)}" target="_blank" rel="noopener noreferrer">🔗 Buka Tautan</a>` : ''}
+          </td>
+          <td>
+            <div class="action-group">
+              <button type="button" class="btn-outline" style="padding:5px 9px; font-size:0.78rem;" onclick="mulaiEditPustaka('${escapeHTML(p.id)}')">Edit</button>
+              <button type="button" class="btn-danger" onclick="hapusPustaka('${escapeHTML(p.id)}')">Hapus</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function mulaiEditPustaka(id) {
+      const item = semuaDataPustaka.find((p) => p.id === id);
+      if (!item) return;
+      document.getElementById('editPustakaId').value = item.id;
+      document.getElementById('pWilayah').value = item.wilayah;
+      document.getElementById('pTopik').value = item.topik;
+      document.getElementById('pSumber').value = item.sumber || '';
+      document.getElementById('pSumberUrl').value = item.sumber_url || '';
+      document.getElementById('pIsi').value = item.isi;
+
+      document.getElementById('judulFormPustaka').textContent = `Edit Materi Pustaka: ${item.topik}`;
+      document.getElementById('btnSimpanPustaka').textContent = 'Simpan Perubahan';
+      document.getElementById('btnBatalEditPustaka').style.display = 'inline-flex';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function batalEditPustaka() {
+      document.getElementById('editPustakaId').value = '';
+      document.getElementById('formPustaka').reset();
+      document.getElementById('judulFormPustaka').textContent = 'Tambah Materi Pustaka & Tata Bahasa Nias';
+      document.getElementById('btnSimpanPustaka').textContent = 'Simpan ke Pustaka';
+      document.getElementById('btnBatalEditPustaka').style.display = 'none';
+    }
+
+    document.getElementById('formPustaka').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const idEdit = document.getElementById('editPustakaId').value;
+      const payload = {
+        wilayah: document.getElementById('pWilayah').value,
+        topik: document.getElementById('pTopik').value,
+        isi: document.getElementById('pIsi').value,
+        sumber: document.getElementById('pSumber').value || 'Kurator Bahasa Nias',
+        sumber_url: document.getElementById('pSumberUrl').value || ''
+      };
+
+      const url = idEdit ? `/api/pustaka/${idEdit}` : '/api/pustaka';
+      const method = idEdit ? 'PUT' : 'POST';
+
+      const res = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-password': getSandiAdmin()
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        batalEditPustaka();
+        await muatSemuaData();
+      } else {
+        const err = await res.json();
+        alert(err.error || 'Gagal menyimpan materi pustaka.');
+      }
+    });
+
+    async function hapusPustaka(id) {
+      if (!confirm('Hapus materi pustaka ini dari database AI?')) return;
+      await fetch(`/api/pustaka/${id}`, {
+        method: 'DELETE',
+        headers: { 'x-admin-password': getSandiAdmin() }
+      });
+      await muatSemuaData();
+    }
+
+    // ==========================================
+    // KELOLA USULAN & RISET
+    // ==========================================
+    function renderTabelUsulan(daftar) {
+      const tbody = document.getElementById('tbodyUsulan');
+      if (daftar.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="color:var(--text-secondary);">Belum ada usulan kosakata masuk.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = daftar.map((u) => `
+        <tr>
+          <td><span class="badge ${escapeHTML(u.status)}">${escapeHTML(u.status)}</span></td>
+          <td>${escapeHTML(u.wilayah)}</td>
+          <td><strong>${escapeHTML(u.nias_usulan)}</strong></td>
+          <td>${escapeHTML(u.indonesia)}</td>
+          <td><small>Lafal: ${escapeHTML(u.pelafalan || '-')}<br>Contoh: ${escapeHTML(u.contoh || '-')}</small></td>
+          <td>${escapeHTML(u.nama_pengusul)}</td>
+          <td>
+            <div class="action-group">
+              ${u.status === 'menunggu' ? `<button type="button" class="btn-approve" onclick="setujuiUsulan('${escapeHTML(u.id)}')">Setujui</button>` : ''}
+              <button type="button" class="btn-danger" onclick="hapusUsulan('${escapeHTML(u.id)}')">Hapus</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function setujuiUsulan(id) {
+      const res = await fetch(`/api/usulan/${id}/setujui`, {
+        method: 'POST',
+        headers: { 'x-admin-password': getSandiAdmin() }
+      });
+      if (res.ok) {
+        await muatSemuaData();
+      }
+    }
+
+    async function hapusUsulan(id) {
+      if (!confirm('Hapus data usulan ini?')) return;
+      await fetch(`/api/usulan/${id}`, {
+        method: 'DELETE',
+        headers: { 'x-admin-password': getSandiAdmin() }
+      });
+      await muatSemuaData();
+    }
+
+    function renderTabelRiset(missing, users) {
+      const tbodyMissing = document.getElementById('tbodyMissing');
+      tbodyMissing.innerHTML = missing.length === 0
+        ? '<tr><td colspan="4" style="color:var(--text-secondary);">Belum ada catatan kata yang belum ditemukan.</td></tr>'
+        : missing.map((m) => `
+          <tr>
+            <td><strong>${escapeHTML(m.kata_pencarian)}</strong></td>
+            <td>${escapeHTML(m.wilayah)}</td>
+            <td>${m.jumlah_dicari}x</td>
+            <td>
+              <button type="button" class="btn-approve" onclick="isiDariRiset('${escapeHTML(m.kata_pencarian)}', '${escapeHTML(m.wilayah)}')">
+                + Tambah ke Kamus
+              </button>
+            </td>
+          </tr>
+        `).join('');
+
+      const tbodyUsers = document.getElementById('tbodyUsers');
+      tbodyUsers.innerHTML = users.length === 0
+        ? '<tr><td colspan="3" style="color:var(--text-secondary);">Belum ada pengguna terdaftar.</td></tr>'
+        : users.map((u) => `
+          <tr>
+            <td><strong>${escapeHTML(u.nama)}</strong></td>
+            <td>${escapeHTML(u.email)}</td>
+            <td>${escapeHTML(u.wilayah_asal)}</td>
+          </tr>
+        `).join('');
+    }
+
+    function isiDariRiset(kata, wilayah) {
+      gantiTab('kamus');
+      batalEditKamus();
+      document.getElementById('kIndo').value = kata;
+      document.getElementById('kWilayah').value = wilayah || 'Umum';
+      document.getElementById('kNias').focus();
+    }
+
+    if (getSandiAdmin()) {
+      tampilkanDashboard();
+    }
+  </script>
+</body>
+</html>
